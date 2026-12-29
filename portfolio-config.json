@@ -1,0 +1,119 @@
+{
+  "brand": "DAVI · 五境作品集",
+  "author": "朱浩阳 / AI 产品视觉交互与数字媒体设计",
+  "layers": [
+    {
+      "index": 0,
+      "sceneId": "01_hongcun",
+      "realmNum": "01",
+      "realmZh": "第一境 · 宏村",
+      "realmEn": "REALM 01 · HONGCUN",
+      "category": "PERSONAL GATEWAY · 个人介绍与作品索引",
+      "title": "DAVI · 个人介绍与作品索引",
+      "desc": "视觉传达设计背景，专注 AI 产品视觉交互、数字媒体体验与实时 3D 叙事。",
+      "mode": "intro",
+      "items": [
+        {
+          "label": "打开 DAVI 个人主页",
+          "sublabel": "Profile & Selected Works",
+          "url": "./index.html",
+          "status": "ready"
+        },
+        {
+          "label": "五境总览导览",
+          "sublabel": "Immersive Portfolio Index",
+          "action": "overview",
+          "status": "ready"
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "sceneId": "02_parthenon",
+      "realmNum": "02",
+      "realmZh": "第二境 · 帕特农",
+      "realmEn": "REALM 02 · PARTHENON",
+      "category": "COMMERCIAL 3D · 商业交互官网",
+      "title": "《AURA-01》AI 光学智能眼镜",
+      "desc": "面向商业落地的虚拟硬件首发交互网站，整合实时 3D 硬件拆解、视觉海报体系与宣传片叙事。",
+      "mode": "portal",
+      "items": [
+        {
+          "label": "进入 AURA-01 官网",
+          "sublabel": "3D Product Launch",
+          "url": "./works/aura-01/index.html",
+          "status": "ready"
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "sceneId": "03_sant_ignazio",
+      "realmNum": "03",
+      "realmZh": "第三境 · 圣依纳爵",
+      "realmEn": "REALM 03 · SANT'IGNAZIO",
+      "category": "BRAND VI × UI ENGINEERING · 双展馆",
+      "title": "品牌全案与设计系统双展馆",
+      "desc": "左侧《SŌN 声纹茶研所》完整品牌 VI 视觉规范；右侧《AXIS UI v2.0》高交互组件与微动效工程库。",
+      "mode": "portal",
+      "items": [
+        {
+          "label": "SŌN 声纹茶研所 VI",
+          "sublabel": "Brand Identity v2.0",
+          "url": "./works/son-vi/index.html",
+          "status": "ready"
+        },
+        {
+          "label": "AXIS UI 微动效库",
+          "sublabel": "Design System v2.0",
+          "url": "./works/axis-ui/index.html",
+          "status": "ready"
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "sceneId": "04_tokyo_rain",
+      "realmNum": "04",
+      "realmZh": "第四境 · 雨夜东京",
+      "realmEn": "REALM 04 · TOKYO RAIN",
+      "category": "3D CREATIVE VISUALS · 三维创意视觉双展馆",
+      "title": "齐柏林飞艇 × 天空之城",
+      "desc": "纯三维创意视觉主展区：左侧《齐柏林飞艇》精密工业体量与材质检视；右侧《天空之城》浮空岛屿群落实时 3D 漫游。",
+      "mode": "portal",
+      "items": [
+        {
+          "label": "齐柏林飞艇",
+          "sublabel": "Zeppelin Airship 3D",
+          "url": "./works/layer4/airship/index.html",
+          "status": "ready"
+        },
+        {
+          "label": "天空之城",
+          "sublabel": "Laputa Sky City 3D",
+          "url": "./works/layer4/sky-city/index.html",
+          "status": "ready"
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "sceneId": "05_zhangjiajie",
+      "realmNum": "05",
+      "realmZh": "第五境 · 张家界",
+      "realmEn": "REALM 05 · ZHANGJIAJIE",
+      "category": "STUDIO ARCHIVE · 进阶交互与基本功",
+      "title": "《创作工坊与档案》全案展厅",
+      "desc": "双层结构收录：进阶交互（许愿者的长夜 / 星落水泊 / 八大行星 / 城市与概念宣传片）与平面排版设计基本功。",
+      "mode": "portal",
+      "items": [
+        {
+          "label": "进入创作工坊与档案",
+          "sublabel": "Advanced × Foundations",
+          "url": "./works/studio-layer5/index.html",
+          "status": "ready"
+        }
+      ]
+    }
+  ]
+}

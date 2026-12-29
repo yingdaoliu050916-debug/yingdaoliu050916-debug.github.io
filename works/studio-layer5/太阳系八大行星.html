@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>THE SOLAR SYSTEM · 太阳系八大行星交互信息图</title>
+<style>
+  :root {
+    --bg: #110D09;
+    --bg-panel: rgba(24, 19, 14, 0.86);
+    --bg-card: rgba(30, 24, 18, 0.78);
+    --ivory: #F2E8D8;
+    --brass: #C9A87C;
+    --brass-dim: #8D785B;
+    --brass-faint: rgba(201, 168, 124, 0.14);
+    --brass-line: rgba(201, 168, 124, 0.24);
+    --text-2: #B3A28A;
+    --text-3: #6F5F4B;
+    --accent: #E07A47;
+    --font-serif: "Noto Serif SC", "Songti SC", "STSong", Georgia, "Times New Roman", serif;
+    --font-sans: "PingFang SC", "Inter", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    background: radial-gradient(circle at 50% 18%, #1D160F 0%, #110D09 62%, #0A0705 100%);
+    color: var(--ivory);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* Subtle archival film grain */
+  .grain {
+    position: fixed; inset: 0; pointer-events: none; z-index: 999; opacity: 0.032;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  #starfield {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0; opacity: 0.65;
+  }
+
+  .app {
+    position: relative; z-index: 2;
+    max-width: 1460px; margin: 0 auto;
+    padding: 24px 28px 40px;
+  }
+
+  /* ==================== HEADER ==================== */
+  .topbar {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 20px; flex-wrap: wrap;
+    border-bottom: 1px solid var(--brass-faint);
+    padding-bottom: 18px; margin-bottom: 20px;
+  }
+  .title-wrap .eyebrow {
+    font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.22em;
+    color: var(--brass-dim); text-transform: uppercase; margin-bottom: 6px;
+  }
+  .title-wrap h1 {
+    font-family: var(--font-serif); font-size: clamp(28px, 3.6vw, 46px);
+    font-weight: 400; letter-spacing: 0.08em; line-height: 1.05; color: var(--ivory);
+  }
+  .title-wrap .subzh {
+    font-family: var(--font-serif); font-size: 14px; color: var(--brass);
+    letter-spacing: 0.45em; margin-top: 6px;
+  }
+
+  .mode-tabs {
+    display: flex; gap: 6px; background: rgba(255,255,255,0.03);
+    border: 1px solid var(--brass-line); border-radius: 999px; padding: 4px;
+  }
+  .mode-tab {
+    border: none; background: transparent; color: var(--text-2);
+    font-family: var(--font-sans); font-size: 12.5px; font-weight: 500;
+    padding: 8px 16px; border-radius: 999px; cursor: pointer;
+    transition: all 0.22s ease; display: flex; align-items: center; gap: 6px;
+  }
+  .mode-tab .m-idx { font-family: var(--font-mono); font-size: 10px; opacity: 0.65; }
+  .mode-tab:hover { color: var(--ivory); }
+  .mode-tab.active {
+    background: var(--brass); color: #16110B; font-weight: 600;
+  }
+  .mode-tab.active .m-idx { opacity: 0.85; }
+
+  /* ==================== PLANET QUICK STRIP ==================== */
+  .planet-strip {
+    display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px;
+    margin-bottom: 20px;
+  }
+  .p-chip {
+    background: var(--bg-card); border: 1px solid var(--brass-faint);
+    border-radius: 8px; padding: 10px 8px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    transition: all 0.22s ease; position: relative; overflow: hidden;
+  }
+  .p-chip:hover { border-color: var(--brass-line); transform: translateY(-2px); }
+  .p-chip.active {
+    border-color: var(--brass);
+    background: linear-gradient(180deg, rgba(201,168,124,0.16), rgba(24,19,14,0.9));
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,236,200,0.2);
+  }
+  .p-chip .dot-wrap {
+    width: 34px; height: 34px; display: grid; place-items: center; position: relative;
+  }
+  .p-chip .dot { border-radius: 50%; box-shadow: 0 2px 10px rgba(0,0,0,0.65); }
+  .p-chip .p-cn { font-size: 12.5px; font-weight: 600; color: var(--ivory); }
+  .p-chip .p-au { font-family: var(--font-mono); font-size: 10px; color: var(--brass-dim); }
+
+  /* ==================== MAIN STAGE GRID ==================== */
+  .main-grid {
+    display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px;
+    align-items: stretch; margin-bottom: 20px;
+  }
+
+  .stage-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--brass-line);
+    border-radius: 12px;
+    position: relative; overflow: hidden;
+    min-height: 540px; display: flex; flex-direction: column;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+  }
+  .stage-toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 18px; border-bottom: 1px solid var(--brass-faint);
+    font-family: var(--font-mono); font-size: 11px; color: var(--text-2);
+    gap: 12px; flex-wrap: wrap; z-index: 5;
+  }
+  .stage-controls { display: flex; align-items: center; gap: 6px; }
+  .ctrl-btn {
+    border: 1px solid var(--brass-line); background: rgba(255,255,255,0.03);
+    color: var(--ivory); font-family: var(--font-mono); font-size: 11px;
+    padding: 4px 10px; border-radius: 999px; cursor: pointer; transition: all 0.15s;
+  }
+  .ctrl-btn:hover { border-color: var(--brass); color: var(--brass); }
+  .ctrl-btn.active { background: var(--brass); color: #16110B; border-color: var(--brass); font-weight: 600; }
+
+  .stage-body {
+    flex: 1; position: relative; min-height: 480px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .stage-view { position: absolute; inset: 0; display: none; }
+  .stage-view.active { display: flex; align-items: center; justify-content: center; }
+
+  /* View 1: Orrery Canvas */
+  #orrery-canvas { width: 100%; height: 100%; display: block; cursor: pointer; }
+  .orrery-hint {
+    position: absolute; left: 18px; bottom: 14px;
+    font-family: var(--font-mono); font-size: 10.5px; color: var(--brass-dim);
+    pointer-events: none;
+  }
+
+  /* View 2: True Diameter Scale & Concentric Rings */
+  .scale-view-wrap {
+    width: 100%; height: 100%; padding: 24px 28px;
+    display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; align-items: center;
+  }
+  .lineup-box {
+    display: flex; flex-direction: column; gap: 18px;
+  }
+  .lineup-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 28px 16px; border-radius: 10px;
+    background: radial-gradient(circle at 20% 50%, rgba(201,168,124,0.08), transparent 70%);
+    border: 1px solid var(--brass-faint);
+    overflow-x: auto;
+  }
+  .lineup-item {
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    cursor: pointer; transition: transform 0.2s; padding: 4px;
+  }
+  .lineup-item:hover { transform: translateY(-4px); }
+  .lineup-item .l-lbl {
+    font-size: 11px; color: var(--text-2); white-space: nowrap; text-align: center;
+  }
+  .lineup-item.active .l-lbl { color: var(--brass); font-weight: 600; }
+
+  .rings-box {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .concentric-stage {
+    position: relative; width: 320px; height: 320px;
+  }
+  .c-ring {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    border-radius: 50%; border: 1.5px solid; cursor: pointer;
+    transition: all 0.25s ease;
+  }
+  .c-ring.active {
+    border-width: 2.5px;
+    box-shadow: 0 0 18px rgba(201,168,124,0.35), inset 0 0 18px rgba(201,168,124,0.12);
+  }
+  .rings-caption {
+    margin-top: 14px; font-family: var(--font-mono); font-size: 11px;
+    color: var(--brass); text-align: center;
+  }
+
+  /* View 3: Comparator Lab */
+  .compare-wrap {
+    width: 100%; height: 100%; padding: 22px 26px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 18px;
+  }
+  .compare-selectors {
+    display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: center;
+  }
+  .cmp-select {
+    width: 100%; background: rgba(255,255,255,0.04); color: var(--ivory);
+    border: 1px solid var(--brass-line); border-radius: 8px;
+    padding: 10px 12px; font-size: 13.5px; font-family: var(--font-sans); cursor: pointer;
+  }
+  .cmp-select option { background: #1A140E; color: var(--ivory); }
+  .cmp-vs {
+    font-family: var(--font-serif); font-size: 20px; color: var(--brass); font-style: italic;
+  }
+  .cmp-visual {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: center;
+    padding: 16px; border-radius: 10px; border: 1px solid var(--brass-faint);
+    background: rgba(0,0,0,0.22); min-height: 150px;
+  }
+  .cmp-sphere-col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .cmp-metrics { display: flex; flex-direction: column; gap: 10px; }
+  .cmp-row {
+    display: grid; grid-template-columns: 1fr 110px 1fr; align-items: center; gap: 10px;
+    padding: 8px 12px; border-radius: 6px; background: rgba(255,255,255,0.025);
+    font-size: 12.5px;
+  }
+  .cmp-row .left { text-align: right; font-family: var(--font-mono); color: var(--ivory); }
+  .cmp-row .mid { text-align: center; font-size: 11px; color: var(--brass-dim); }
+  .cmp-row .right { text-align: left; font-family: var(--font-mono); color: var(--ivory); }
+  .weight-lab {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    flex-wrap: wrap; padding: 12px 16px; border-radius: 8px;
+    border: 1px solid var(--brass-line); background: rgba(201,168,124,0.07);
+    font-size: 12.5px;
+  }
+  .weight-lab input[type="range"] { accent-color: var(--brass); width: 140px; }
+
+  /* ==================== RIGHT DOSSIER PANEL ==================== */
+  .dossier {
+    background: var(--bg-panel); border: 1px solid var(--brass-line);
+    border-radius: 12px; padding: 20px 20px 18px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+  }
+  .dos-head {
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--brass-faint); padding-bottom: 12px;
+  }
+  .dos-type {
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.16em;
+    color: var(--brass); background: rgba(201,168,124,0.12);
+    padding: 3px 8px; border-radius: 4px;
+  }
+  .dos-nav { display: flex; gap: 6px; }
+  .dos-hero {
+    display: flex; align-items: center; gap: 16px; margin: 16px 0 14px;
+  }
+  .dos-sphere-stage {
+    width: 96px; height: 96px; display: grid; place-items: center;
+    flex-shrink: 0; position: relative;
+  }
+  .dos-title h2 {
+    font-family: var(--font-serif); font-size: 28px; font-weight: 400;
+    letter-spacing: 0.06em; line-height: 1.05;
+  }
+  .dos-title .dos-cn {
+    font-size: 14px; color: var(--brass); margin-top: 4px; font-weight: 500;
+  }
+  .dos-desc {
+    font-size: 12.5px; line-height: 1.68; color: var(--text-2);
+    margin-bottom: 14px;
+  }
+  .dos-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px;
+  }
+  .dos-stat {
+    background: rgba(255,255,255,0.028); border: 1px solid var(--brass-faint);
+    border-radius: 7px; padding: 9px 10px;
+  }
+  .dos-stat .k { font-size: 10.5px; color: var(--brass-dim); margin-bottom: 3px; }
+  .dos-stat .v { font-family: var(--font-mono); font-size: 13.5px; color: var(--ivory); font-weight: 600; }
+  .dos-fact {
+    border-top: 1px solid var(--brass-faint); padding-top: 12px;
+    font-size: 11.5px; color: var(--brass); line-height: 1.6;
+  }
+
+  /* ==================== BOTTOM DATA CHARTS ROW ==================== */
+  .charts-grid {
+    display: grid; grid-template-columns: 1fr 1fr 1.15fr; gap: 18px;
+  }
+  .chart-card {
+    background: var(--bg-panel); border: 1px solid var(--brass-faint);
+    border-radius: 12px; padding: 16px 18px;
+  }
+  .chart-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .chart-head h3 {
+    font-size: 12.5px; font-weight: 600; letter-spacing: 0.12em; color: var(--brass);
+  }
+  .bar-list { display: flex; flex-direction: column; gap: 7px; }
+  .bar-row {
+    display: grid; grid-template-columns: 44px 1fr 56px; align-items: center; gap: 8px;
+    cursor: pointer; padding: 2px 4px; border-radius: 4px; transition: background 0.15s;
+  }
+  .bar-row:hover, .bar-row.active { background: rgba(201,168,124,0.11); }
+  .bar-row .bn { font-size: 11.5px; text-align: right; color: var(--text-2); }
+  .bar-row.active .bn { color: var(--ivory); font-weight: 600; }
+  .bar-track {
+    height: 9px; border-radius: 3px; background: rgba(255,255,255,0.045); overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%; border-radius: 3px; transition: width 0.45s cubic-bezier(0.22,1,0.36,1), filter 0.2s;
+  }
+  .bar-row.active .bar-fill { filter: brightness(1.3); }
+  .bar-val { font-family: var(--font-mono); font-size: 11px; color: var(--text-2); }
+
+  /* Temperature Spectrum */
+  .temp-spectrum {
+    margin-top: 26px; margin-bottom: 34px; position: relative;
+  }
+  .temp-track {
+    height: 20px; border-radius: 4px; position: relative;
+    background: linear-gradient(90deg, #3B5FC0 0%, #6EC6E6 18%, #C9A87C 40%, #E06A47 68%, #FF5722 100%);
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.45);
+  }
+  .t-pin {
+    position: absolute; top: -4px; bottom: -4px; width: 2px;
+    background: rgba(255,255,255,0.65); cursor: pointer; transition: all 0.2s;
+  }
+  .t-pin.active { width: 3px; background: #fff; box-shadow: 0 0 10px #fff; z-index: 4; }
+  .t-pin .t-lbl {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    font-size: 10px; white-space: nowrap; color: var(--text-2);
+    font-family: var(--font-mono);
+  }
+  .t-pin.up .t-lbl { top: -20px; }
+  .t-pin.dn .t-lbl { bottom: -20px; }
+  .t-pin.active .t-lbl { color: #fff; font-weight: 700; }
+
+  .light-time-list {
+    margin-top: 14px; border-top: 1px solid var(--brass-faint); padding-top: 12px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+  }
+  .lt-item {
+    padding: 6px; border-radius: 5px; background: rgba(255,255,255,0.025);
+    border: 1px solid transparent; cursor: pointer; text-align: center; transition: all 0.15s;
+  }
+  .lt-item.active { border-color: var(--brass); background: rgba(201,168,124,0.12); }
+  .lt-item .lt-n { font-size: 10.5px; color: var(--text-2); }
+  .lt-item .lt-v { font-family: var(--font-mono); font-size: 11px; color: var(--ivory); margin-top: 2px; }
+
+  /* Footer */
+  .footer {
+    margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--brass-faint);
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    font-family: var(--font-mono); font-size: 10.5px; color: var(--text-3); letter-spacing: 0.1em;
+  }
+
+  /* Planet sphere textures (reusable) */
+  .sphere { border-radius: 50%; position: relative; flex-shrink: 0; }
+  .sphere::after {
+    content: ""; position: absolute; inset: 0; border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.22), transparent 48%, rgba(0,0,0,0.45) 100%);
+  }
+
+  @media (max-width: 1080px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .charts-grid { grid-template-columns: 1fr; }
+    .planet-strip { grid-template-columns: repeat(4, 1fr); }
+    .scale-view-wrap { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+<canvas id="starfield"></canvas>
+
+<div class="app">
+  <header class="topbar">
+    <div class="title-wrap">
+      <div class="eyebrow">NASA SCIENCE · NSSDCA PLANETARY FACTSHEET · INTERACTIVE INFOGRAPHIC</div>
+      <h1>THE SOLAR SYSTEM</h1>
+      <div class="subzh">太阳系 · 八大行星交互信息图</div>
+    </div>
+
+    <div class="mode-tabs" id="mode-tabs">
+      <button class="mode-tab active" data-mode="orrery"><span class="m-idx">01</span>实时轨道仪</button>
+      <button class="mode-tab" data-mode="scale"><span class="m-idx">02</span>真实直径比例</button>
+      <button class="mode-tab" data-mode="compare"><span class="m-idx">03</span>双星对比实验</button>
+    </div>
+  </header>
+
+  <!-- 8-Planet Selector Strip -->
+  <section class="planet-strip" id="planet-strip"></section>
+
+  <!-- Main Stage + Dossier -->
+  <section class="main-grid">
+    <div class="stage-card">
+      <div class="stage-toolbar">
+        <span id="stage-status">LIVE ORRERY · 实时公转模拟（点击任意行星锁定轨道）</span>
+        <div class="stage-controls" id="orrery-controls">
+          <button class="ctrl-btn" id="btn-play">⏸ 暂停</button>
+          <button class="ctrl-btn" data-speed="0.3">0.3×</button>
+          <button class="ctrl-btn active" data-speed="1">1×</button>
+          <button class="ctrl-btn" data-speed="3.5">3.5×</button>
+          <button class="ctrl-btn" id="btn-labels">隐藏标签</button>
+        </div>
+      </div>
+
+      <div class="stage-body">
+        <!-- View 1: Live Orbital Orrery -->
+        <div class="stage-view active" id="view-orrery">
+          <canvas id="orrery-canvas"></canvas>
+          <div class="orrery-hint">提示：点击行星或轨道查看详细档案 · 按 Space 暂停/继续 · ← / → 切换行星</div>
+        </div>
+
+        <!-- View 2: True Diameter Scale & Concentric Rings -->
+        <div class="stage-view" id="view-scale">
+          <div class="scale-view-wrap">
+            <div class="lineup-box">
+              <div style="font-family:var(--font-mono);font-size:11px;color:var(--brass);letter-spacing:0.14em">
+                TRUE DIAMETER SCALE · 严格按真实直径比例排列（木星 Ø = 28.7× 水星）
+              </div>
+              <div class="lineup-row" id="scale-lineup"></div>
+              <div style="font-size:12px;color:var(--text-2);line-height:1.65" id="scale-note"></div>
+            </div>
+            <div class="rings-box">
+              <div style="font-family:var(--font-mono);font-size:11px;color:var(--brass-dim);margin-bottom:12px;letter-spacing:0.14em">
+                CONCENTRIC DIAMETER RINGS · 同心圆尺度对比
+              </div>
+              <div class="concentric-stage" id="concentric-stage"></div>
+              <div class="rings-caption" id="rings-caption"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- View 3: Side-by-Side Planet Comparator -->
+        <div class="stage-view" id="view-compare">
+          <div class="compare-wrap">
+            <div class="compare-selectors">
+              <select class="cmp-select" id="cmp-a"></select>
+              <div class="cmp-vs">VS</div>
+              <select class="cmp-select" id="cmp-b"></select>
+            </div>
+            <div class="cmp-visual" id="cmp-visual"></div>
+            <div class="cmp-metrics" id="cmp-metrics"></div>
+            <div class="weight-lab">
+              <span>🌍 跨星体体重换算：你在地球重 <strong id="w-earth">60</strong> kg</span>
+              <input type="range" id="w-slider" min="30" max="120" value="60" />
+              <span id="w-result" style="font-family:var(--font-mono);color:var(--brass)"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Planetary Telemetry Dossier -->
+    <aside class="dossier" id="dossier">
+      <div>
+        <div class="dos-head">
+          <span class="dos-type" id="dos-type">类地行星</span>
+          <div class="dos-nav">
+            <button class="ctrl-btn" id="dos-prev">←</button>
+            <button class="ctrl-btn" id="dos-next">→</button>
+          </div>
+        </div>
+        <div class="dos-hero">
+          <div class="dos-sphere-stage" id="dos-sphere-stage"></div>
+          <div class="dos-title">
+            <h2 id="dos-en">EARTH</h2>
+            <div class="dos-cn" id="dos-cn">地球 · 第 3 轨道</div>
+          </div>
+        </div>
+        <p class="dos-desc" id="dos-desc"></p>
+        <div class="dos-grid" id="dos-grid"></div>
+      </div>
+      <div class="dos-fact" id="dos-fact"></div>
+    </aside>
+  </section>
+
+  <!-- Synchronized Data Charts -->
+  <section class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-head">
+        <h3>质量对比 · M⊕ (地球 = 1)</h3>
+        <button class="ctrl-btn active" id="btn-mass-scale">对数刻度</button>
+      </div>
+      <div class="bar-list" id="mass-bars"></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-head">
+        <h3>已知卫星数量 · MOONS</h3>
+        <span style="font-family:var(--font-mono);font-size:10px;color:var(--brass-dim)">JPL 2025</span>
+      </div>
+      <div class="bar-list" id="moon-bars"></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-head">
+        <h3>表面温度光谱 (°C) & 阳光抵达耗时</h3>
+        <span style="font-family:var(--font-mono);font-size:10px;color:var(--brass-dim)">THERMAL & LIGHT-TIME</span>
+      </div>
+      <div class="temp-spectrum">
+        <div class="temp-track" id="temp-track"></div>
+      </div>
+      <div style="font-family:var(--font-mono);font-size:10px;color:var(--brass-dim);letter-spacing:0.12em">
+        SUNLIGHT TRAVEL TIME · 阳光从太阳出发抵达行星耗时
+      </div>
+      <div class="light-time-list" id="light-time-list"></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>DATA SOURCE: NASA SCIENCE / NSSDCA / JPL-CALTECH</span>
+    <span>INTERACTIVE ASTRONOMICAL INFOGRAPHIC · OFFLINE READY</span>
+    <span>THE EIGHT PLANETS OF OUR SOLAR SYSTEM</span>
+  </footer>
+</div>
+
+<script>
+const PLANETS = [
+  {
+    id: "mercury", order: 1, en: "MERCURY", cn: "水星", type: "类地行星",
+    color: "#B8B4AC",
+    bg: "radial-gradient(circle at 35% 30%, #DCD8D0, #9A958D 52%, #504D48 100%)",
+    dia: 4879, mass: 0.055, au: 0.39, temp: 167, moons: 0, period: "88 天", periodDays: 88,
+    gravity: 3.7, lightMin: 3.2, lightStr: "3.2 分钟", orbitR: 0.14, speed: 3.1,
+    desc: "离太阳最近、体积最小的行星。由于几乎没有大气层保温，向阳面与背阳面温差高达 600°C。",
+    fact: "天文注记：水星的公转速度高达 47.4 km/s，是太阳系跑得最快的行星，但自转却极其缓慢。"
+  },
+  {
+    id: "venus", order: 2, en: "VENUS", cn: "金星", type: "类地行星",
+    color: "#E8CDA0",
+    bg: "radial-gradient(circle at 35% 30%, #F7E8CC, #DFC08A 50%, #A98245 100%)",
+    dia: 12104, mass: 0.815, au: 0.72, temp: 464, moons: 0, period: "224.7 天", periodDays: 224.7,
+    gravity: 8.87, lightMin: 6.0, lightStr: "6.0 分钟", orbitR: 0.22, speed: 2.15,
+    desc: "地球的「姊妹星」，尺寸与质量相近，却被浓密二氧化碳大气包裹，产生失控温室效应，成为太阳系最炽热的行星。",
+    fact: "天文注记：金星是唯一逆向自转的类地行星——在金星上看，太阳是从西边升起、东边落下的。"
+  },
+  {
+    id: "earth", order: 3, en: "EARTH", cn: "地球", type: "类地行星",
+    color: "#4DA6FF",
+    bg: "radial-gradient(circle at 35% 30%, #99D3FF, #3386CC 48%, #10498A 100%)",
+    dia: 12742, mass: 1.0, au: 1.00, temp: 15, moons: 1, period: "365.26 天", periodDays: 365.26,
+    gravity: 9.81, lightMin: 8.3, lightStr: "8.3 分钟", orbitR: 0.31, speed: 1.65,
+    desc: "目前已知宇宙中唯一孕育生命的天体，恰好位于太阳系宜居带内，拥有液态水、磁场护盾与适度大气层。",
+    fact: "天文注记：我们此刻看到的阳光，其实是 8 分 20 秒前从太阳表面出发的。"
+  },
+  {
+    id: "mars", order: 4, en: "MARS", cn: "火星", type: "类地行星",
+    color: "#E0553D",
+    bg: "radial-gradient(circle at 35% 30%, #F28B76, #D04832 50%, #7C1E10 100%)",
+    dia: 6779, mass: 0.107, au: 1.52, temp: -63, moons: 2, period: "687 天", periodDays: 687,
+    gravity: 3.72, lightMin: 12.7, lightStr: "12.7 分钟", orbitR: 0.40, speed: 1.25,
+    desc: "地表富含氧化铁而呈锈红色，拥有太阳系最高火山奥林帕斯山（高 21.9 公里）与宏伟的水手号峡谷。",
+    fact: "天文注记：火星自转轴倾角为 25.2°，与地球非常接近，因此火星同样拥有四季交替。"
+  },
+  {
+    id: "jupiter", order: 5, en: "JUPITER", cn: "木星", type: "气态巨行星",
+    color: "#C9A87C",
+    bg: "repeating-linear-gradient(0deg,#d8be9a 0 6px,#c29666 6px 12px,#ebd3a7 12px 17px,#ad7d4c 17px 23px,#d8be9a 23px 30px)",
+    dia: 139822, mass: 317.8, au: 5.20, temp: -108, moons: 95, period: "11.86 年", periodDays: 4333,
+    gravity: 24.79, lightMin: 43.3, lightStr: "43 分钟", orbitR: 0.56, speed: 0.68,
+    desc: "太阳系当之无愧的行星之王，质量是其余七大行星总和的 2.5 倍，著名的大红斑是一场持续数百年的巨型反气旋风暴。",
+    fact: "天文注记：木星自转周期仅约 9 小时 55 分，是八大行星中自转最快的一颗。"
+  },
+  {
+    id: "saturn", order: 6, en: "SATURN", cn: "土星", type: "气态巨行星",
+    color: "#E0C97F", ring: true,
+    bg: "repeating-linear-gradient(0deg,#ebd8a2 0 7px,#c9b070 7px 13px,#f2e3b6 13px 19px,#d4b97a 19px 26px)",
+    dia: 116464, mass: 95.2, au: 9.57, temp: -139, moons: 274, period: "29.46 年", periodDays: 10759,
+    gravity: 10.44, lightMin: 79.5, lightStr: "1.3 小时", orbitR: 0.70, speed: 0.48,
+    desc: "以宏伟璀璨的冰晶光环闻名宇宙，是目前已知拥有最多卫星的行星（274 颗），包含拥有浓密大气的土卫六。",
+    fact: "天文注记：土星的平均密度仅 0.687 g/cm³，比水还轻——如果有足够大的海洋，土星会浮在水面上。"
+  },
+  {
+    id: "uranus", order: 7, en: "URANUS", cn: "天王星", type: "冰巨行星",
+    color: "#7EC8E3",
+    bg: "radial-gradient(circle at 35% 30%, #C6EFFC, #7EC8E3 48%, #428BA8 100%)",
+    dia: 50724, mass: 14.5, au: 19.17, temp: -197, moons: 28, period: "84 年", periodDays: 30687,
+    gravity: 8.69, lightMin: 159.6, lightStr: "2.7 小时", orbitR: 0.83, speed: 0.34,
+    desc: "大气中的甲烷吸收红光，赋予它清冷的淡青色泽。它以 97.8° 的极端轴倾角几乎“躺”在公转轨道上滚动前进。",
+    fact: "天文注记：因为“躺着自转”，天王星的南北极各自会经历长达 42 年的连续极昼与 42 年极夜。"
+  },
+  {
+    id: "neptune", order: 8, en: "NEPTUNE", cn: "海王星", type: "冰巨行星",
+    color: "#6B92FF",
+    bg: "radial-gradient(circle at 35% 30%, #8BB0FF, #3B5FC0 48%, #162B66 100%)",
+    dia: 49244, mass: 17.1, au: 30.18, temp: -201, moons: 16, period: "164.8 年", periodDays: 60190,
+    gravity: 11.15, lightMin: 251.0, lightStr: "4.2 小时", orbitR: 0.94, speed: 0.24,
+    desc: "太阳系最外侧的深蓝冰巨星，是人类历史上第一颗通过万有引力数学计算预测、随后才被望远镜发现的行星。",
+    fact: "天文注记：海王星拥有太阳系最狂暴的超音速风暴，风速最高可达 2,100 km/h。"
+  }
+];
+
+let selectedId = "jupiter";
+let currentMode = "orrery";
+let massLogScale = true;
+let isPlaying = true;
+let simSpeed = 1.0;
+let showLabels = true;
+let cmpA = "earth", cmpB = "jupiter";
+
+// Initial orbital angles (radians)
+const angles = [0.6, 2.2, 3.8, 5.1, 0.9, 2.8, 4.4, 5.7];
+
+// ==================== STARFIELD BACKGROUND ====================
+function initStarfield() {
+  const c = document.getElementById("starfield");
+  const ctx = c.getContext("2d");
+  let w, h, stars = [];
+  function resize() {
+    w = c.width = window.innerWidth;
+    h = c.height = window.innerHeight;
+    stars = Array.from({ length: 130 }, () => ({
+      x: Math.random() * w, y: Math.random() * h,
+      r: Math.random() * 1.2 + 0.3, a: Math.random() * 0.65 + 0.15,
+      sp: Math.random() * 0.008 + 0.002
+    }));
+  }
+  resize();
+  window.addEventListener("resize", resize);
+  let t = 0;
+  function loop() {
+    t += 1;
+    ctx.clearRect(0, 0, w, h);
+    for (const s of stars) {
+      const alpha = s.a * (0.65 + 0.35 * Math.sin(t * s.sp));
+      ctx.fillStyle = `rgba(242, 232, 216, ${alpha})`;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+    }
+    requestAnimationFrame(loop);
+  }
+  loop();
+}
+
+// ==================== BUILD STATIC UI ELEMENTS ====================
+function planetSphereHTML(p, size) {
+  const ring = p.ring
+    ? `<div style="position:absolute;width:${size*1.65}px;height:${size*0.36}px;border-radius:50%;border:${Math.max(2,size*0.04)}px solid rgba(224,201,127,0.52);top:50%;left:50%;transform:translate(-50%,-50%) rotate(-14deg);pointer-events:none"></div>`
+    : "";
+  return `<div style="position:relative;width:${size}px;height:${size}px;display:grid;place-items:center">
+    ${ring}
+    <div class="sphere" style="width:${size}px;height:${size}px;background:${p.bg};box-shadow:0 4px 18px rgba(0,0,0,0.6),0 0 18px ${p.color}28"></div>
+  </div>`;
+}
+
+function renderPlanetStrip() {
+  const wrap = document.getElementById("planet-strip");
+  wrap.innerHTML = PLANETS.map(p => {
+    const dotSz = p.id === "jupiter" ? 24 : p.id === "saturn" ? 21 : p.dia > 40000 ? 18 : p.dia > 10000 ? 15 : 12;
+    return `
+      <div class="p-chip ${p.id === selectedId ? "active" : ""}" data-id="${p.id}">
+        <div class="dot-wrap">${planetSphereHTML(p, dotSz)}</div>
+        <div class="p-cn">${p.cn}</div>
+        <div class="p-au">${p.au.toFixed(2)} AU</div>
+      </div>
+    `;
+  }).join("");
+  wrap.querySelectorAll(".p-chip").forEach(el => {
+    el.addEventListener("click", () => selectPlanet(el.dataset.id));
+  });
+}
+
+function renderDossier() {
+  const p = PLANETS.find(x => x.id === selectedId) || PLANETS[0];
+  document.getElementById("dos-type").textContent = `${p.type} · ORBIT 0${p.order}`;
+  document.getElementById("dos-en").textContent = p.en;
+  document.getElementById("dos-en").style.color = p.color;
+  document.getElementById("dos-cn").textContent = `${p.cn} · 距太阳 ${p.au} AU`;
+  document.getElementById("dos-desc").textContent = p.desc;
+  document.getElementById("dos-fact").textContent = p.fact;
+  document.getElementById("dos-sphere-stage").innerHTML = planetSphereHTML(p, 74);
+
+  const stats = [
+    ["赤道直径", `${p.dia.toLocaleString()} km`],
+    ["行星质量", `${p.mass} M⊕`],
+    ["表面均温", `${p.temp}°C`],
+    ["已知卫星", `${p.moons} 颗`],
+    ["公转周期", p.period],
+    ["表面重力", `${p.gravity} m/s²`],
+    ["阳光抵达", p.lightStr],
+    ["与地球直径比", `${(p.dia / 12742).toFixed(2)}×`]
+  ];
+  document.getElementById("dos-grid").innerHTML = stats.map(([k, v]) => `
+    <div class="dos-stat"><div class="k">${k}</div><div class="v">${v}</div></div>
+  `).join("");
+}
+
+function renderCharts() {
+  // 1. Mass bars (sorted descending)
+  const byMass = [...PLANETS].sort((a, b) => b.mass - a.mass);
+  const maxMass = Math.max(...byMass.map(p => p.mass));
+  document.getElementById("mass-bars").innerHTML = byMass.map(p => {
+    const pct = massLogScale
+      ? ((Math.log10(p.mass + 0.04) - Math.log10(0.08)) / (Math.log10(maxMass + 0.04) - Math.log10(0.08))) * 92 + 8
+      : Math.max(2, (p.mass / maxMass) * 100);
+    return `
+      <div class="bar-row ${p.id === selectedId ? "active" : ""}" data-id="${p.id}">
+        <span class="bn">${p.cn}</span>
+        <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, Math.max(3, pct))}%;background:${p.color}"></div></div>
+        <span class="bar-val">${p.mass}</span>
+      </div>
+    `;
+  }).join("");
+
+  // 2. Moon bars (sorted descending)
+  const byMoons = [...PLANETS].sort((a, b) => b.moons - a.moons);
+  document.getElementById("moon-bars").innerHTML = byMoons.map(p => {
+    const pct = p.moons === 0 ? 0 : (Math.log10(p.moons + 1) / Math.log10(275)) * 100;
+    return `
+      <div class="bar-row ${p.id === selectedId ? "active" : ""}" data-id="${p.id}">
+        <span class="bn">${p.cn}</span>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${p.color}"></div></div>
+        <span class="bar-val">${p.moons} 颗</span>
+      </div>
+    `;
+  }).join("");
+
+  // 3. Temperature Spectrum
+  const byTemp = [...PLANETS].sort((a, b) => a.temp - b.temp);
+  const positions = [2, 12, 25, 35, 48, 60, 79, 96];
+  document.getElementById("temp-track").innerHTML = byTemp.map((p, i) => `
+    <div class="t-pin ${i % 2 === 0 ? "up" : "dn"} ${p.id === selectedId ? "active" : ""}"
+         style="left:${positions[i]}%" data-id="${p.id}" title="${p.cn} ${p.temp}°C">
+      <span class="t-lbl">${p.cn} ${p.temp}°</span>
+    </div>
+  `).join("");
+
+  // 4. Light travel time
+  document.getElementById("light-time-list").innerHTML = PLANETS.map(p => `
+    <div class="lt-item ${p.id === selectedId ? "active" : ""}" data-id="${p.id}">
+      <div class="lt-n">${p.cn}</div>
+      <div class="lt-v">${p.lightStr}</div>
+    </div>
+  `).join("");
+
+  document.querySelectorAll(".bar-row, .t-pin, .lt-item").forEach(el => {
+    el.addEventListener("click", () => selectPlanet(el.dataset.id));
+  });
+}
+
+// ==================== VIEW 2: TRUE DIAMETER SCALE ====================
+function renderScaleView() {
+  const byDia = [...PLANETS].sort((a, b) => b.dia - a.dia);
+  const maxDia = 139822;
+  const maxPx = 128;
+  document.getElementById("scale-lineup").innerHTML = byDia.map(p => {
+    const px = Math.max(6, Math.round((p.dia / maxDia) * maxPx));
+    return `
+      <div class="lineup-item ${p.id === selectedId ? "active" : ""}" data-id="${p.id}">
+        ${planetSphereHTML(p, px)}
+        <div class="l-lbl">${p.cn}<br><span style="font-family:var(--font-mono);font-size:9.5px;opacity:0.75">${(p.dia/1000).toFixed(1)}k</span></div>
+      </div>
+    `;
+  }).join("");
+
+  const cur = PLANETS.find(x => x.id === selectedId);
+  document.getElementById("scale-note").innerHTML =
+    `当前锁定 <strong style="color:${cur.color}">${cur.cn} (${cur.en})</strong>：赤道直径 <strong>${cur.dia.toLocaleString()} km</strong>，约为地球直径的 <strong>${(cur.dia / 12742).toFixed(2)} 倍</strong>；若将木星缩小至 128 px，水星直径仅约 5 px。`;
+
+  const ringMax = 304;
+  document.getElementById("concentric-stage").innerHTML = byDia.map(p => {
+    const d = Math.max(10, Math.round((p.dia / maxDia) * ringMax));
+    const active = p.id === selectedId;
+    return `<div class="c-ring ${active ? "active" : ""}" data-id="${p.id}"
+      style="width:${d}px;height:${d}px;border-color:${active ? p.color : p.color + "55"}"
+      title="${p.cn} Ø ${p.dia.toLocaleString()} km"></div>`;
+  }).join("");
+  document.getElementById("rings-caption").textContent =
+    `${cur.cn} · Ø ${cur.dia.toLocaleString()} km (${(cur.dia / maxDia * 100).toFixed(1)}% of Jupiter)`;
+
+  document.querySelectorAll(".lineup-item, .c-ring").forEach(el => {
+    el.addEventListener("click", (e) => { e.stopPropagation(); selectPlanet(el.dataset.id); });
+  });
+}
+
+// ==================== VIEW 3: PLANET COMPARATOR ====================
+function initComparator() {
+  const selA = document.getElementById("cmp-a");
+  const selB = document.getElementById("cmp-b");
+  const opts = PLANETS.map(p => `<option value="${p.id}">${p.cn} · ${p.en}</option>`).join("");
+  selA.innerHTML = opts; selB.innerHTML = opts;
+  selA.value = cmpA; selB.value = cmpB;
+  selA.addEventListener("change", () => { cmpA = selA.value; renderComparator(); });
+  selB.addEventListener("change", () => { cmpB = selB.value; renderComparator(); });
+  document.getElementById("w-slider").addEventListener("input", renderComparator);
+}
+
+function renderComparator() {
+  const a = PLANETS.find(x => x.id === cmpA);
+  const b = PLANETS.find(x => x.id === cmpB);
+  const maxD = Math.max(a.dia, b.dia);
+  const szA = Math.max(16, Math.round((a.dia / maxD) * 96));
+  const szB = Math.max(16, Math.round((b.dia / maxD) * 96));
+  document.getElementById("cmp-visual").innerHTML = `
+    <div class="cmp-sphere-col">${planetSphereHTML(a, szA)}<strong style="color:${a.color}">${a.cn}</strong></div>
+    <div class="cmp-sphere-col">${planetSphereHTML(b, szB)}<strong style="color:${b.color}">${b.cn}</strong></div>
+  `;
+  const rows = [
+    [`${a.dia.toLocaleString()} km`, "赤道直径", `${b.dia.toLocaleString()} km`],
+    [`${a.mass} M⊕`, "行星质量", `${b.mass} M⊕`],
+    [`${a.temp}°C`, "表面均温", `${b.temp}°C`],
+    [`${a.gravity} m/s²`, "表面重力", `${b.gravity} m/s²`],
+    [`${a.moons} 颗`, "已知卫星", `${b.moons} 颗`],
+    [a.period, "公转周期", b.period],
+    [a.lightStr, "阳光抵达", b.lightStr]
+  ];
+  document.getElementById("cmp-metrics").innerHTML = rows.map(([l, m, r]) => `
+    <div class="cmp-row"><div class="left">${l}</div><div class="mid">${m}</div><div class="right">${r}</div></div>
+  `).join("");
+
+  const w = parseFloat(document.getElementById("w-slider").value);
+  document.getElementById("w-earth").textContent = w;
+  const wa = (w * a.gravity / 9.81).toFixed(1);
+  const wb = (w * b.gravity / 9.81).toFixed(1);
+  document.getElementById("w-result").textContent = `${a.cn}: ${wa} kg  |  ${b.cn}: ${wb} kg`;
+}
+
+// ==================== VIEW 1: LIVE ORBITAL ORRERY ====================
+let orreryHitboxes = [];
+function initOrrery() {
+  const canvas = document.getElementById("orrery-canvas");
+  const ctx = canvas.getContext("2d");
+  const asteroids = Array.from({ length: 110 }, (_, i) => ({
+    a: (i / 110) * Math.PI * 2 + Math.random() * 0.2,
+    rOff: (Math.random() - 0.5) * 0.045,
+    sz: Math.random() * 1.4 + 0.5
+  }));
+
+  function resize() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(300, rect.width * dpr);
+    canvas.height = Math.max(300, rect.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  canvas.addEventListener("click", (e) => {
+    const r = canvas.getBoundingClientRect();
+    const mx = e.clientX - r.left, my = e.clientY - r.top;
+    let best = null, bestDist = 34;
+    for (const h of orreryHitboxes) {
+      const d = Math.hypot(mx - h.x, my - h.y);
+      if (d < Math.max(h.r + 14, bestDist)) { bestDist = d; best = h.id; }
+    }
+    if (best) selectPlanet(best);
+  });
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const w = rect.width, h = rect.height;
+    if (currentMode === "orrery" && w > 10 && h > 10) {
+      ctx.clearRect(0, 0, w, h);
+      const cx = w * 0.5, cy = h * 0.52;
+      const rxMax = Math.min(w * 0.45, h * 0.72);
+      const ryScale = 0.56; // 3D tilted ecliptic perspective
+
+      // Subtle ecliptic degree crosshairs
+      ctx.strokeStyle = "rgba(201,168,124,0.06)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx - rxMax * 1.04, cy); ctx.lineTo(cx + rxMax * 1.04, cy);
+      ctx.moveTo(cx, cy - rxMax * ryScale * 1.08); ctx.lineTo(cx, cy + rxMax * ryScale * 1.08);
+      ctx.stroke();
+
+      // Asteroid belt between Mars (0.40) and Jupiter (0.56)
+      const beltR = rxMax * 0.48;
+      ctx.fillStyle = "rgba(201,168,124,0.22)";
+      for (const ast of asteroids) {
+        if (isPlaying) ast.a += dt * 0.06 * simSpeed;
+        const ax = cx + Math.cos(ast.a) * (beltR + ast.rOff * rxMax);
+        const ay = cy + Math.sin(ast.a) * (beltR + ast.rOff * rxMax) * ryScale;
+        ctx.fillRect(ax, ay, ast.sz, ast.sz);
+      }
+
+      // Glowing Sun at center
+      const sunGrad = ctx.createRadialGradient(cx, cy, 2, cx, cy, 38);
+      sunGrad.addColorStop(0, "#FFF6DE");
+      sunGrad.addColorStop(0.32, "#F6B95A");
+      sunGrad.addColorStop(0.65, "rgba(224,122,71,0.26)");
+      sunGrad.addColorStop(1, "rgba(224,122,71,0)");
+      ctx.fillStyle = sunGrad;
+      ctx.beginPath(); ctx.arc(cx, cy, 38, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#FFF4D6";
+      ctx.beginPath(); ctx.arc(cx, cy, 11, 0, Math.PI * 2); ctx.fill();
+
+      // Orbit rings & Planets
+      orreryHitboxes = [];
+      PLANETS.forEach((p, idx) => {
+        if (isPlaying) angles[idx] += dt * 0.38 * p.speed * simSpeed;
+        const rx = rxMax * p.orbitR;
+        const ry = rx * ryScale;
+        const active = p.id === selectedId;
+
+        ctx.strokeStyle = active ? p.color + "AA" : "rgba(201,168,124,0.16)";
+        ctx.lineWidth = active ? 1.6 : 1;
+        ctx.setLineDash(active ? [] : [3, 6]);
+        ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+
+        const px = cx + Math.cos(angles[idx]) * rx;
+        const py = cy + Math.sin(angles[idx]) * ry;
+        const pr = p.id === "jupiter" ? 13 : p.id === "saturn" ? 11 : p.dia > 40000 ? 8.5 : p.dia > 10000 ? 6.5 : 5;
+        orreryHitboxes.push({ id: p.id, x: px, y: py, r: pr });
+
+        if (active) {
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.arc(px, py, pr + 7, 0, Math.PI * 2); ctx.stroke();
+        }
+
+        if (p.ring) {
+          ctx.strokeStyle = "rgba(224,201,127,0.65)";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.ellipse(px, py, pr * 1.95, pr * 0.58, -0.25, 0, Math.PI * 2); ctx.stroke();
+        }
+
+        const g = ctx.createRadialGradient(px - pr * 0.35, py - pr * 0.35, pr * 0.1, px, py, pr);
+        g.addColorStop(0, "#FFFFFF");
+        g.addColorStop(0.28, p.color);
+        g.addColorStop(1, "#16110B");
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill();
+
+        if (showLabels || active) {
+          ctx.font = active ? "600 12px PingFang SC, sans-serif" : "11px PingFang SC, sans-serif";
+          ctx.fillStyle = active ? "#FFF4E2" : "rgba(201,168,124,0.72)";
+          ctx.textAlign = "center";
+          ctx.fillText(p.cn, px, py - pr - 9);
+        }
+      });
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+// ==================== INTERACTION STATE ====================
+function selectPlanet(id) {
+  selectedId = id;
+  renderPlanetStrip();
+  renderDossier();
+  renderCharts();
+  renderScaleView();
+}
+
+function setMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll(".mode-tab").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+  document.querySelectorAll(".stage-view").forEach(v => v.classList.remove("active"));
+  document.getElementById("view-" + mode).classList.add("active");
+  document.getElementById("orrery-controls").style.display = mode === "orrery" ? "flex" : "none";
+  const statusMap = {
+    orrery: "LIVE ORRERY · 实时公转模拟（点击任意行星锁定轨道）",
+    scale: "DIAMETER SCALE · 严格真实直径比例与同心圆对比",
+    compare: "COMPARATOR LAB · 任意双星物理参数与重力体重换算"
+  };
+  document.getElementById("stage-status").textContent = statusMap[mode];
+}
+
+document.querySelectorAll(".mode-tab").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+document.getElementById("btn-play").addEventListener("click", (e) => {
+  isPlaying = !isPlaying;
+  e.currentTarget.textContent = isPlaying ? "⏸ 暂停" : "▶ 继续";
+});
+document.querySelectorAll("[data-speed]").forEach(b => {
+  b.addEventListener("click", () => {
+    simSpeed = parseFloat(b.dataset.speed);
+    document.querySelectorAll("[data-speed]").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+  });
+});
+document.getElementById("btn-labels").addEventListener("click", (e) => {
+  showLabels = !showLabels;
+  e.currentTarget.textContent = showLabels ? "隐藏标签" : "显示标签";
+});
+document.getElementById("btn-mass-scale").addEventListener("click", (e) => {
+  massLogScale = !massLogScale;
+  e.currentTarget.textContent = massLogScale ? "对数刻度" : "线性刻度";
+  e.currentTarget.classList.toggle("active", massLogScale);
+  renderCharts();
+});
+
+function stepPlanet(dir) {
+  const idx = PLANETS.findIndex(p => p.id === selectedId);
+  const next = PLANETS[(idx + dir + PLANETS.length) % PLANETS.length];
+  selectPlanet(next.id);
+}
+document.getElementById("dos-prev").addEventListener("click", () => stepPlanet(-1));
+document.getElementById("dos-next").addEventListener("click", () => stepPlanet(1));
+
+window.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+  if (e.key === "ArrowLeft") stepPlanet(-1);
+  if (e.key === "ArrowRight") stepPlanet(1);
+  if (e.key === " ") {
+    e.preventDefault();
+    isPlaying = !isPlaying;
+    document.getElementById("btn-play").textContent = isPlaying ? "⏸ 暂停" : "▶ 继续";
+  }
+});
+
+// ==================== BOOT ====================
+initStarfield();
+initComparator();
+renderComparator();
+selectPlanet("jupiter");
+initOrrery();
+</script>
+</body>
+</html>

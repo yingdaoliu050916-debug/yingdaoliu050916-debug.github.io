@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-brand="axis">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AXIS UI v2.0 — 设计工程系统与物理微动效实验室</title>
+<style>
+  :root {
+    --bg: #090A0D;
+    --bg-elevated: #111318;
+    --bg-subtle: #181B23;
+    --ink: #F4F6FA;
+    --ink-2: #9EA6B8;
+    --ink-3: #636B7E;
+    --border: rgba(255, 255, 255, 0.085);
+    --border-strong: rgba(255, 255, 255, 0.19);
+    --inner-glow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    --accent: #6366F1;
+    --accent-2: #22D3EE;
+    --accent-soft: rgba(99, 102, 241, 0.16);
+    --accent-fg: #FFFFFF;
+    --success: #10B981;
+    --warning: #F59E0B;
+    --danger: #EF4444;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --radius-lg: 16px;
+    --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.28);
+    --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 24px 68px rgba(0, 0, 0, 0.65);
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --font-sans: "Inter", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: "JetBrains Mono", "SF Mono", "Fira Code", "Consolas", ui-monospace, monospace;
+  }
+
+  [data-theme="light"] {
+    --bg: #F7F7F8;
+    --bg-elevated: #FFFFFF;
+    --bg-subtle: #EFEFF2;
+    --ink: #0E1015;
+    --ink-2: #4A5162;
+    --ink-3: #7E8698;
+    --border: rgba(14, 16, 21, 0.09);
+    --border-strong: rgba(14, 16, 21, 0.20);
+    --inner-glow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    --accent-soft: rgba(99, 102, 241, 0.11);
+    --shadow-sm: 0 1px 3px rgba(14, 16, 21, 0.05);
+    --shadow-md: 0 10px 28px rgba(14, 16, 21, 0.08);
+    --shadow-lg: 0 24px 60px rgba(14, 16, 21, 0.14);
+  }
+
+  [data-brand="vercel"] {
+    --accent: #F4F6FA;
+    --accent-2: #A1A1AA;
+    --accent-soft: rgba(255, 255, 255, 0.12);
+    --accent-fg: #090A0D;
+  }
+  [data-theme="light"][data-brand="vercel"] {
+    --accent: #0E1015;
+    --accent-2: #52525B;
+    --accent-soft: rgba(14, 16, 21, 0.08);
+    --accent-fg: #FFFFFF;
+  }
+  [data-brand="son"] {
+    --accent: #D9381E;
+    --accent-2: #B59461;
+    --accent-soft: rgba(217, 56, 30, 0.14);
+    --accent-fg: #FFFFFF;
+  }
+  [data-brand="son"][data-theme="light"] {
+    --bg: #F5F2EB;
+    --bg-elevated: #FAF8F3;
+    --bg-subtle: #ECE7DD;
+  }
+
+  .reduced-motion *, .reduced-motion *::before, .reduced-motion *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--ink); font-family: var(--font-sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums;
+    background-image: radial-gradient(color-mix(in srgb, var(--ink) 7%, transparent) 1px, transparent 1px);
+    background-size: 24px 24px;
+    transition: background-color 0.25s, color 0.25s;
+  }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 100;
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 clamp(16px, 3vw, 40px); height: 60px;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  }
+  .logo-lockup { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14px; text-decoration: none; color: var(--ink); letter-spacing: 0.02em; }
+  .logo-mark {
+    width: 26px; height: 26px; border-radius: var(--radius-sm);
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: var(--accent-fg); display: grid; place-items: center; font-family: var(--font-mono); font-size: 12px; font-weight: 800;
+    box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  .ver-pill {
+    font-family: var(--font-mono); font-size: 10px; color: var(--ink-2);
+    border: 1px solid var(--border); padding: 2px 8px; border-radius: 999px; background: var(--bg-subtle);
+  }
+  .nav-links { display: flex; gap: 20px; }
+  .nav-links a { text-decoration: none; color: var(--ink-2); font-size: 12.5px; font-weight: 500; transition: color 0.18s; }
+  .nav-links a:hover { color: var(--ink); }
+  .top-controls { display: flex; align-items: center; gap: 8px; }
+  .ctrl-btn {
+    border: 1px solid var(--border); background: var(--bg-elevated); color: var(--ink-2);
+    padding: 6px 10px; border-radius: var(--radius-sm); font-size: 11.5px; font-family: var(--font-mono);
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.16s;
+    box-shadow: var(--inner-glow);
+  }
+  .ctrl-btn:hover { color: var(--ink); border-color: var(--border-strong); }
+  .ctrl-btn.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+  .container { max-width: 1260px; margin: 0 auto; padding: 0 clamp(16px, 3vw, 40px); }
+  section { padding: clamp(52px, 6.5vw, 92px) 0; border-bottom: 1px solid var(--border); }
+  .sec-header { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; margin-bottom: 34px; }
+  .sec-kicker { font-family: var(--font-mono); font-size: 11px; color: var(--accent); letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 6px; }
+  .sec-header h2 { font-size: clamp(24px, 3vw, 34px); font-weight: 700; letter-spacing: -0.025em; }
+  .sec-header p { color: var(--ink-2); font-size: 14px; max-width: 640px; margin-top: 6px; }
+
+  .hero { padding: clamp(48px, 6.5vw, 84px) 0 64px; position: relative; }
+  .hero-grid { display: grid; grid-template-columns: 1.2fr 0.95fr; gap: 40px; align-items: center; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    background: var(--accent-soft); color: var(--accent); font-family: var(--font-mono); font-size: 11px; font-weight: 600; margin-bottom: 18px;
+  }
+  .hero-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+  .hero h1 { font-size: clamp(36px, 4.8vw, 58px); font-weight: 800; letter-spacing: -0.035em; line-height: 1.08; }
+  .hero h1 .grad {
+    background: linear-gradient(110deg, var(--ink) 25%, var(--accent) 70%, var(--accent-2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero-desc { margin-top: 18px; font-size: 15px; color: var(--ink-2); max-width: 560px; }
+  .hero-actions { margin-top: 26px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .hero-stats {
+    margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+  }
+  .hero-stats strong { display: block; font-size: 22px; font-weight: 700; font-family: var(--font-mono); }
+  .hero-stats span { font-size: 11.5px; color: var(--ink-3); }
+
+  .surface {
+    background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-lg);
+    padding: 24px; box-shadow: var(--shadow-sm), var(--inner-glow); position: relative;
+  }
+  .surface-title {
+    font-size: 13px; font-weight: 600; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .surface-title span { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-3); font-weight: 400; }
+
+  .theme-row { margin-bottom: 14px; }
+  .theme-row label { display: block; font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-3); margin-bottom: 7px; letter-spacing: 0.06em; }
+  .pill-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill-opt {
+    border: 1px solid var(--border); background: var(--bg-subtle); color: var(--ink-2);
+    padding: 6px 11px; border-radius: var(--radius-sm); font-size: 12px; cursor: pointer; transition: all 0.16s;
+  }
+  .pill-opt.active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .token-preview {
+    margin-top: 12px; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--bg);
+    font-family: var(--font-mono); font-size: 11px; color: var(--ink-2); line-height: 1.65;
+    border: 1px solid var(--border); overflow-x: auto;
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 9px 16px; border-radius: var(--radius); font-size: 13.5px; font-weight: 500;
+    cursor: pointer; border: 1px solid transparent; font-family: var(--font-sans); text-decoration: none;
+    transition: transform 0.16s var(--ease-spring), filter 0.16s, border-color 0.16s, box-shadow 0.16s;
+    user-select: none; position: relative;
+  }
+  .btn:active:not(:disabled) { transform: scale(0.965); }
+  .btn-primary {
+    background: var(--accent); color: var(--accent-fg);
+    box-shadow: 0 4px 16px color-mix(in srgb, var(--accent) 32%, transparent), var(--inner-glow);
+  }
+  .btn-primary:hover:not(:disabled) { filter: brightness(1.1); }
+  .btn-secondary { background: var(--bg-subtle); color: var(--ink); border-color: var(--border-strong); box-shadow: var(--inner-glow); }
+  .btn-secondary:hover:not(:disabled) { border-color: var(--ink-3); }
+
+  .spring-lab { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; align-items: stretch; }
+  .spring-canvas-wrap { display: flex; flex-direction: column; gap: 16px; }
+  .spring-playground {
+    height: 150px; border-radius: var(--radius); background: var(--bg); border: 1px solid var(--border);
+    position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
+    cursor: grab; user-select: none; touch-action: none;
+  }
+  .spring-playground:active { cursor: grabbing; }
+  .spring-anchor { position: absolute; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink-3); pointer-events: none; }
+  #springLine { position: absolute; inset: 0; pointer-events: none; }
+  .spring-puck {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 8px 28px color-mix(in srgb, var(--accent) 50%, transparent);
+    display: grid; place-items: center; color: var(--accent-fg); font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+    position: relative; z-index: 2; will-change: transform;
+  }
+  #springGraph { width: 100%; height: 150px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); display: block; }
+  .slider-row { margin-bottom: 14px; }
+  .slider-row label { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-2); margin-bottom: 6px; }
+  .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+  .pro-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .pro-card {
+    background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-lg);
+    padding: 22px; box-shadow: var(--shadow-sm), var(--inner-glow);
+    display: flex; flex-direction: column; justify-content: space-between; min-height: 250px; position: relative; overflow: hidden;
+  }
+  .pro-stage { flex: 1; display: flex; align-items: center; justify-content: center; padding: 18px 8px; position: relative; }
+  .pro-foot { display: flex; justify-content: space-between; align-items: baseline; padding-top: 14px; border-top: 1px solid var(--border); gap: 10px; }
+  .pro-foot h4 { font-size: 14px; font-weight: 600; }
+  .pro-foot span { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-3); }
+
+  .mac-dock {
+    display: flex; align-items: flex-end; gap: 10px; padding: 10px 14px;
+    background: color-mix(in srgb, var(--bg-subtle) 80%, transparent);
+    border: 1px solid var(--border-strong); border-radius: 18px; height: 68px;
+  }
+  .dock-item {
+    width: 44px; height: 44px; border-radius: 12px; background: var(--bg-elevated);
+    border: 1px solid var(--border-strong); display: grid; place-items: center;
+    cursor: pointer; color: var(--ink); transform-origin: bottom center;
+    transition: transform 0.14s var(--ease-out), border-color 0.15s; will-change: transform; position: relative;
+  }
+  .dock-item:hover { border-color: var(--accent); color: var(--accent); }
+  .dock-item::after {
+    content: attr(data-tip); position: absolute; top: -28px; left: 50%; transform: translateX(-50%) scale(0.85);
+    background: var(--ink); color: var(--bg); font-family: var(--font-mono); font-size: 10px;
+    padding: 2px 7px; border-radius: 5px; opacity: 0; pointer-events: none; white-space: nowrap; transition: all 0.14s;
+  }
+  .dock-item:hover::after { opacity: 1; transform: translateX(-50%) scale(1); }
+
+  .sonner-deck { position: relative; width: 280px; height: 118px; cursor: pointer; }
+  .sonner-card {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 13px 15px;
+    background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--radius);
+    box-shadow: var(--shadow-md); transition: transform 0.36s var(--ease-spring), opacity 0.3s;
+    display: flex; justify-content: space-between; align-items: center; font-size: 12.5px;
+  }
+  .sonner-deck .s0 { z-index: 3; transform: translateY(0) scale(1); }
+  .sonner-deck .s1 { z-index: 2; transform: translateY(-12px) scale(0.94); opacity: 0.85; }
+  .sonner-deck .s2 { z-index: 1; transform: translateY(-24px) scale(0.88); opacity: 0.65; }
+  .sonner-deck:hover .s1, .sonner-deck.expanded .s1 { transform: translateY(-58px) scale(1); opacity: 1; }
+  .sonner-deck:hover .s2, .sonner-deck.expanded .s2 { transform: translateY(-116px) scale(1); opacity: 1; }
+
+  .spotlight-box {
+    width: 100%; max-width: 340px; padding: 20px; border-radius: var(--radius-lg);
+    background: var(--bg); border: 1px solid var(--border); position: relative; overflow: hidden;
+  }
+  .spotlight-glow {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.25s;
+    background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent) 26%, transparent), transparent 70%);
+  }
+  .spotlight-box:hover .spotlight-glow { opacity: 1; }
+
+  .hold-btn {
+    position: relative; overflow: hidden; padding: 12px 24px; border-radius: 999px;
+    border: 1px solid rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.08);
+    color: var(--danger); font-weight: 600; font-size: 13.5px; cursor: pointer; user-select: none;
+    touch-action: none; min-width: 210px;
+  }
+  .hold-fill { position: absolute; inset: 0; width: 0%; background: var(--danger); z-index: 1; transition: width 0.05s linear; }
+  .hold-text { position: relative; z-index: 2; transition: color 0.15s; }
+  .hold-btn.holding .hold-text, .hold-btn.done .hold-text { color: #FFF; }
+  .hold-btn.done { border-color: var(--success); }
+  .hold-btn.done .hold-fill { background: var(--success); width: 100% !important; }
+
+  .ticker-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .ticker-display { display: inline-flex; align-items: baseline; font-family: var(--font-mono); font-size: 40px; font-weight: 700; letter-spacing: -0.02em; height: 48px; overflow: hidden; }
+  .digit-col { display: inline-block; height: 48px; overflow: hidden; width: 25px; text-align: center; }
+  .digit-strip { display: flex; flex-direction: column; transition: transform 0.52s var(--ease-spring); }
+  .digit-strip span { height: 48px; line-height: 48px; display: block; }
+
+  .island-box {
+    background: #000000; color: #FFFFFF; border-radius: 999px; padding: 10px 18px;
+    cursor: pointer; border: 1px solid rgba(255,255,255,0.14);
+    transition: all 0.42s var(--ease-spring); min-width: 170px; max-width: 310px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+  }
+  .island-box.state-1 { border-radius: 22px; padding: 14px 18px; width: 270px; }
+  .island-box.state-2 { border-radius: 22px; padding: 16px 18px; width: 300px; }
+  .eq-bars { display: inline-flex; gap: 2.5px; align-items: flex-end; height: 14px; }
+  .eq-bars i { width: 2.5px; background: var(--accent-2); border-radius: 2px; animation: eq 0.8s ease-in-out infinite alternate; }
+  .eq-bars i:nth-child(2) { animation-delay: 0.2s; }
+  .eq-bars i:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes eq { from { height: 4px; } to { height: 14px; } }
+
+  .drag-list { width: 100%; max-width: 320px; display: grid; gap: 8px; }
+  .drag-item {
+    padding: 10px 13px; border-radius: var(--radius-sm); background: var(--bg);
+    border: 1px solid var(--border-strong); display: flex; align-items: center; justify-content: space-between;
+    font-size: 12.5px; cursor: grab; user-select: none; transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
+  }
+  .drag-item.dragging { opacity: 0.45; border-color: var(--accent); }
+  .drag-item.over { border-color: var(--accent); transform: scale(1.02); box-shadow: var(--shadow-sm); }
+
+  .holo-card {
+    width: 220px; height: 132px; border-radius: 14px; padding: 16px; position: relative; overflow: hidden;
+    background: linear-gradient(135deg, #161923, #0B0D12); border: 1px solid rgba(255,255,255,0.18);
+    color: #FFF; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer;
+    transform-style: preserve-3d; transition: transform 0.15s ease-out;
+  }
+  .holo-sheen {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.2s;
+    background: linear-gradient(125deg, transparent 20%, rgba(99,102,241,0.38) 45%, rgba(34,211,238,0.42) 55%, transparent 80%);
+    mix-blend-mode: screen;
+  }
+
+  .comp-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .spacing-row { display: flex; align-items: center; gap: 12px; margin-bottom: 9px; font-family: var(--font-mono); font-size: 11px; color: var(--ink-2); }
+  .spacing-bar { height: 14px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 3px; }
+
+  .input-box {
+    width: 100%; padding: 9px 12px; border-radius: var(--radius); border: 1px solid var(--border-strong);
+    background: var(--bg); color: var(--ink); font-size: 13px; outline: none; transition: all 0.16s;
+  }
+  .input-box:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .strength-track { height: 5px; background: var(--bg-subtle); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+  .strength-fill { height: 100%; width: 0%; transition: width 0.28s var(--ease-out), background 0.25s; }
+
+  .switch-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .switch-row:last-child { border-bottom: none; }
+  .switch { width: 44px; height: 24px; border-radius: 999px; background: var(--border-strong); border: none; padding: 2px; cursor: pointer; transition: background 0.22s; }
+  .switch[aria-checked="true"] { background: var(--accent); }
+  .switch::after { content: ""; width: 20px; height: 20px; border-radius: 50%; background: #FFF; display: block; box-shadow: 0 1px 4px rgba(0,0,0,0.3); transition: transform 0.26s var(--ease-spring); }
+  .switch[aria-checked="true"]::after { transform: translateX(20px); }
+
+  .icon-toolbar { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 18px; font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-2); }
+  .icon-toolbar input[type="range"] { accent-color: var(--accent); }
+  .icon-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; }
+  .icon-cell {
+    border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-elevated);
+    padding: 16px 8px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    cursor: pointer; transition: all 0.16s; color: var(--ink-2);
+  }
+  .icon-cell:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+  .icon-cell span { font-family: var(--font-mono); font-size: 10px; color: var(--ink-3); }
+
+  .drawer-backdrop, .cmd-backdrop { position: fixed; inset: 0; background: rgba(5, 6, 9, 0.62); backdrop-filter: blur(6px); z-index: 200; display: none; }
+  .drawer-backdrop.open { display: flex; justify-content: flex-end; }
+  .drawer-panel {
+    width: min(400px, 92vw); height: 100%; background: var(--bg-elevated); border-left: 1px solid var(--border-strong);
+    padding: 26px; display: flex; flex-direction: column; gap: 18px; animation: slideLeft 0.32s var(--ease-out);
+  }
+  @keyframes slideLeft { from { transform: translateX(100%); } to { transform: translateX(0); } }
+
+  .cmd-backdrop.open { display: flex; align-items: flex-start; justify-content: center; padding-top: 14vh; }
+  .cmd-box {
+    width: min(520px, 92vw); background: var(--bg-elevated); border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); overflow: hidden; animation: popIn 0.22s var(--ease-spring);
+  }
+  @keyframes popIn { from { opacity: 0; transform: scale(0.95) translateY(-8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+  .cmd-input { width: 100%; padding: 15px 18px; border: none; border-bottom: 1px solid var(--border); background: transparent; color: var(--ink); font-size: 14px; outline: none; }
+  .cmd-list { max-height: 260px; overflow-y: auto; padding: 6px; }
+  .cmd-item { padding: 10px 12px; border-radius: var(--radius-sm); display: flex; justify-content: space-between; font-size: 13px; cursor: pointer; color: var(--ink-2); }
+  .cmd-item:hover { background: var(--accent-soft); color: var(--accent); }
+
+  .toast-stack { position: fixed; bottom: 20px; right: 20px; z-index: 260; display: flex; flex-direction: column; gap: 8px; width: min(320px, 90vw); }
+  .toast-item {
+    background: var(--bg-elevated); color: var(--ink); border: 1px solid var(--border-strong);
+    border-left: 3px solid var(--accent); border-radius: var(--radius); padding: 11px 14px;
+    box-shadow: var(--shadow-md); font-size: 12.5px; display: flex; justify-content: space-between; align-items: center;
+    animation: slideIn 0.28s var(--ease-spring);
+  }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: translateX(0); } }
+
+  footer { padding: 38px 0; font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
+  .footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+  @media (max-width: 1024px) {
+    .hero-grid, .spring-lab, .pro-grid, .comp-grid { grid-template-columns: 1fr; }
+    .icon-grid { grid-template-columns: repeat(4, 1fr); }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a href="#top" class="logo-lockup">
+    <span class="logo-mark">A</span>
+    <span>AXIS UI</span>
+    <span class="ver-pill">v2.0 · DESIGN ENGINEERING</span>
+  </a>
+  <nav class="nav-links">
+    <a href="#spring-engine">01 弹簧物理引擎</a>
+    <a href="#micro-pro">02 8大高阶微交互</a>
+    <a href="#workbench">03 组件与网格</a>
+    <a href="#icons">04 图标规范</a>
+  </nav>
+  <div class="top-controls">
+    <button class="ctrl-btn" id="sfxToggleBtn" type="button">♪ 触感音效: 关</button>
+    <button class="ctrl-btn" id="openCmdBtn" type="button">⌘K</button>
+    <button class="ctrl-btn" id="reduceMotionBtn" type="button">无障碍</button>
+    <button class="ctrl-btn" id="themeToggleBtn" type="button">☀ 亮色</button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-badge"><span class="dot"></span> DESIGN ENGINEERING SYSTEM · 物理动效与原子规范</div>
+        <h1><span class="grad">AXIS UI v2.0</span><br />产品级设计系统与微动效库</h1>
+        <p class="hero-desc">
+          超越静态组件文档的<strong>设计工程（Design Engineering）实验室</strong>。内置实时胡克定律弹簧物理仿真器、可一键映射 <strong>SŌN 声纹茶研所</strong>的多品牌 Token 引擎、以及 8 个对标 Linear / Apple / Vercel 工艺水准的高阶微交互原型。
+        </p>
+        <div class="hero-actions">
+          <a href="#spring-engine" class="btn btn-primary">体验弹簧物理引擎 ↓</a>
+          <button class="btn btn-secondary" id="openDrawerBtn" type="button">打开 Token 抽屉</button>
+        </div>
+        <div class="hero-stats">
+          <div><strong>60fps</strong><span>实时弹簧物理积分</span></div>
+          <div><strong>08</strong><span>高阶签名微交互</span></div>
+          <div><strong>3 Skins</strong><span>多品牌语义换肤</span></div>
+        </div>
+      </div>
+
+      <div class="surface">
+        <div class="surface-title">多品牌语义 Token 换肤引擎 <span>LIVE CSS VARIABLES</span></div>
+        <div class="theme-row">
+          <label>BRAND SKIN · 品牌映射</label>
+          <div class="pill-group" id="brandPicker">
+            <button class="pill-opt active" data-brand="axis">AXIS 极光靛</button>
+            <button class="pill-opt" data-brand="vercel">Vercel 极致黑白</button>
+            <button class="pill-opt" data-brand="son">SŌN 声纹茶映射</button>
+          </div>
+        </div>
+        <div class="theme-row">
+          <label>GEOMETRY RADIUS · 全局圆角</label>
+          <div class="pill-group" id="radiusPicker">
+            <button class="pill-opt" data-r="0px">0px 工业锐利</button>
+            <button class="pill-opt active" data-r="10px">10px 现代标准</button>
+            <button class="pill-opt" data-r="16px">16px 柔和亲和</button>
+          </div>
+        </div>
+        <pre class="token-preview" id="tokenCodePreview"></pre>
+        <div style="margin-top:12px;display:flex;gap:8px;">
+          <button class="btn btn-primary" id="copyTokensBtn" type="button" style="flex:1;padding:8px;">复制 CSS Tokens</button>
+          <button class="btn btn-secondary" id="copyJsonBtn" type="button" style="padding:8px 14px;">复制 JSON</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="spring-engine">
+    <div class="container">
+      <div class="sec-header">
+        <div>
+          <div class="sec-kicker">01 / REAL SPRING PHYSICS ENGINE</div>
+          <h2>胡克定律弹簧物理仿真器（F = -kx - cv）</h2>
+          <p>真正的现代产品动效不依赖生硬的固定时长，而是由刚度（Stiffness）、阻尼（Damping）与质量（Mass）实时积分驱动。用鼠标拖拽下方发光球体松手，即可感受真实物理回弹并查看实时阻尼振荡曲线。</p>
+        </div>
+        <div class="pill-group" id="springPresets">
+          <button class="pill-opt active" data-k="280" data-c="22" data-m="1">iOS Snappy</button>
+          <button class="pill-opt" data-k="420" data-c="34" data-m="1">Linear Crisp</button>
+          <button class="pill-opt" data-k="180" data-c="10" data-m="1.1">Rubber Bouncy</button>
+          <button class="pill-opt" data-k="140" data-c="24" data-m="1.6">Heavy Modal</button>
+        </div>
+      </div>
+
+      <div class="spring-lab">
+        <div class="surface spring-canvas-wrap">
+          <div class="surface-title">拖拽松手测试实时弹簧回弹 <span>DRAG & RELEASE · 60FPS</span></div>
+          <div class="spring-playground" id="springPlayground">
+            <svg id="springLine" width="100%" height="100%"><line id="sLineEl" x1="50%" y1="50%" x2="50%" y2="50%" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 4"/></svg>
+            <div class="spring-anchor"></div>
+            <div class="spring-puck" id="springPuck">DRAG</div>
+          </div>
+          <canvas id="springGraph" width="600" height="150"></canvas>
+        </div>
+
+        <div class="surface" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <div class="surface-title">物理参数实时调节 <span>MOTION SPEC EXPORT</span></div>
+            <div class="slider-row">
+              <label><span>刚度 STIFFNESS (k)</span><span id="kVal">280</span></label>
+              <input type="range" id="kSlider" min="60" max="600" value="280" />
+            </div>
+            <div class="slider-row">
+              <label><span>阻尼 DAMPING (c)</span><span id="cVal">22</span></label>
+              <input type="range" id="cSlider" min="4" max="50" value="22" />
+            </div>
+            <div class="slider-row">
+              <label><span>质量 MASS (m)</span><span id="mVal">1.0</span></label>
+              <input type="range" id="mSlider" min="5" max="25" value="10" />
+            </div>
+            <pre class="token-preview" id="framerCode"></pre>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:14px;">
+            <button class="btn btn-primary" id="pulseSpringBtn" type="button" style="flex:1;">▶ 施加瞬时脉冲</button>
+            <button class="btn btn-secondary" id="copySpringBtn" type="button">复制参数</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="micro-pro">
+    <div class="container">
+      <div class="sec-header">
+        <div>
+          <div class="sec-kicker">02 / SIGNATURE MICRO-INTERACTIONS</div>
+          <h2>8 大高阶产品微交互实验室</h2>
+          <p>精选对标 Apple / Linear / Vercel / Sonner 的 8 个高辨识度交互原型，全部由纯原生指针事件与物理插值实现，开启右上角“触感音效”体验更佳。</p>
+        </div>
+      </div>
+
+      <div class="pro-grid">
+        <div class="pro-card">
+          <div class="pro-stage">
+            <div class="mac-dock" id="macDock">
+              <div class="dock-item" data-tip="组件库"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg></div>
+              <div class="dock-item" data-tip="弹簧物理"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12h3l2-6 3 12 3-14 3 14 2-6h4"/></svg></div>
+              <div class="dock-item" data-tip="色彩变量"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/></svg></div>
+              <div class="dock-item" data-tip="命令面板"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg></div>
+              <div class="dock-item" data-tip="导出代码"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg></div>
+            </div>
+          </div>
+          <div class="pro-foot"><h4>01 · macOS 鱼眼邻近缩放 Dock</h4><span>GAUSSIAN PROXIMITY SCALE</span></div>
+        </div>
+
+        <div class="pro-card">
+          <div class="pro-stage" style="padding-top:46px;">
+            <div class="sonner-deck" id="sonnerDeck" title="悬停或点击展开堆叠通知">
+              <div class="sonner-card s2"><span>① 设计变量已同步至 GitHub</span><span style="color:var(--ink-3);font-family:var(--font-mono);font-size:10px;">2m ago</span></div>
+              <div class="sonner-card s1"><span>② 对比度无障碍审查全部通过</span><span style="color:var(--success);font-family:var(--font-mono);font-size:10px;">AAA</span></div>
+              <div class="sonner-card s0"><span><strong>③ AXIS v2.0 生产包构建完成</strong></span><span style="color:var(--accent);font-family:var(--font-mono);font-size:10px;">悬停展开</span></div>
+            </div>
+          </div>
+          <div class="pro-foot"><h4>02 · Sonner 3D 堆叠折叠通知</h4><span>HOVER TO FAN OUT</span></div>
+        </div>
+
+        <div class="pro-card">
+          <div class="pro-stage">
+            <div class="spotlight-box" id="spotlightBox">
+              <div class="spotlight-glow"></div>
+              <div style="font-family:var(--font-mono);font-size:10.5px;color:var(--accent);margin-bottom:6px;">RADIAL SPOTLIGHT</div>
+              <strong style="font-size:15px;">光标追踪微光表面</strong>
+              <p style="font-size:12.5px;color:var(--ink-2);margin-top:6px;">移动鼠标观察局部径向微光实时跟随，赋予深色界面细腻的物理材质深度。</p>
+            </div>
+          </div>
+          <div class="pro-foot"><h4>03 · Linear 风格光标微光卡片</h4><span>CSS --MX / --MY TRACKING</span></div>
+        </div>
+
+        <div class="pro-card">
+          <div class="pro-stage">
+            <button class="hold-btn" id="holdBtn" type="button">
+              <div class="hold-fill" id="holdFill"></div>
+              <span class="hold-text" id="holdText">长按 1.2 秒确认删除</span>
+            </button>
+          </div>
+          <div class="pro-foot"><h4>04 · 长按充能防误触高危按钮</h4><span>HOLD-TO-CONFIRM · 1200MS</span></div>
+        </div>
+
+        <div class="pro-card">
+          <div class="pro-stage">
+            <div class="ticker-wrap">
+              <div class="ticker-display" id="tickerDisplay"></div>
+              <div style="display:flex;gap:8px;">
+                <button class="ctrl-btn" id="tickMinus" type="button">- 128</button>
+                <button class="ctrl-btn" id="tickRand" type="button">随机跳变</button>
+                <button class="ctrl-btn" id="tickPlus" type="button">+ 256</button>
+              </div>
+            </div>
+          </div>
+          <div class="pro-foot"><h4>05 · 机械滚轮数字跳变器</h4><span>SLOT-REEL TABULAR NUMS</span></div>
+        </div>
+
+        <div class="pro-card">
+          <div class="pro-stage">
+            <div class="island-box" id="islandBox"><div id="islandContent"></div></div>
+          </div>
+          <div class="pro-foot"><h4>06 · 三态灵动岛容器形变</h4><span>CLICK TO CYCLE 3 STATES</span></div>
+        </div>
+
+        <div class="pro-card">
+          <div class="pro-stage">
+            <div class="drag-list" id="dragList">
+              <div class="drag-item" draggable="true"><span>⋮⋮ &nbsp;01 · 语义化色彩 Tokens</span><span style="color:var(--success);font-family:var(--font-mono);font-size:11px;">READY</span></div>
+              <div class="drag-item" draggable="true"><span>⋮⋮ &nbsp;02 · 弹簧物理参数规范</span><span style="color:var(--accent);font-family:var(--font-mono);font-size:11px;">ACTIVE</span></div>
+              <div class="drag-item" draggable="true"><span>⋮⋮ &nbsp;03 · 无障碍键盘焦点环</span><span style="color:var(--ink-3);font-family:var(--font-mono);font-size:11px;">WCAG AA</span></div>
+              <div class="drag-item" draggable="true"><span>⋮⋮ &nbsp;04 · SŌN 品牌主题映射</span><span style="color:var(--warning);font-family:var(--font-mono);font-size:11px;">SYNCED</span></div>
+            </div>
+          </div>
+          <div class="pro-foot"><h4>07 · 原生拖拽重排列表</h4><span>DRAG & DROP REORDER</span></div>
+        </div>
+
+        <div class="pro-card">
+          <div class="pro-stage">
+            <div class="holo-card" id="holoCard">
+              <div class="holo-sheen" id="holoSheen"></div>
+              <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:10px;opacity:0.75;">
+                <span>AXIS DESIGN ENG</span><span>#0026</span>
+              </div>
+              <div>
+                <strong style="font-size:16px;letter-spacing:0.04em;">3D 镭射微光通行卡</strong>
+                <div style="font-family:var(--font-mono);font-size:10px;opacity:0.65;margin-top:2px;">HOLOGRAPHIC PERSPECTIVE</div>
+              </div>
+            </div>
+          </div>
+          <div class="pro-foot"><h4>08 · 3D 透视镭射微光卡</h4><span>ROTATE-XY + HOLO SHEEN</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="workbench">
+    <div class="container">
+      <div class="sec-header">
+        <div>
+          <div class="sec-kicker">03 / PRODUCTION WORKBENCH</div>
+          <h2>4px 空间韵律与生产级表单组件</h2>
+          <p>展示严谨的 4px 基础网格间距体系、实时密码强度校验反馈与触感偏好开关，证明组件可直接交付前端工程落地。</p>
+        </div>
+      </div>
+
+      <div class="comp-grid">
+        <div class="surface">
+          <div class="surface-title">4px 基础间距标尺 <span>SPACING SCALE · 4PT GRID</span></div>
+          <div class="spacing-row"><span style="width:52px;">sp-1</span><div class="spacing-bar" style="width:8px;"></div><span>4px · 图标微间距</span></div>
+          <div class="spacing-row"><span style="width:52px;">sp-2</span><div class="spacing-bar" style="width:16px;"></div><span>8px · 紧凑控件内距</span></div>
+          <div class="spacing-row"><span style="width:52px;">sp-3</span><div class="spacing-bar" style="width:24px;"></div><span>12px · 表单字段间距</span></div>
+          <div class="spacing-row"><span style="width:52px;">sp-4</span><div class="spacing-bar" style="width:32px;"></div><span>16px · 标准元素栅格</span></div>
+          <div class="spacing-row"><span style="width:52px;">sp-6</span><div class="spacing-bar" style="width:48px;"></div><span>24px · 卡片内边距</span></div>
+          <div class="spacing-row"><span style="width:52px;">sp-8</span><div class="spacing-bar" style="width:64px;"></div><span>32px · 模块区块间距</span></div>
+          <div class="spacing-row"><span style="width:52px;">sp-12</span><div class="spacing-bar" style="width:96px;"></div><span>48px · 页面章节留白</span></div>
+        </div>
+
+        <div class="surface">
+          <div class="surface-title">实时强度校验与触感开关 <span>LIVE FORM & SWITCHES</span></div>
+          <label for="pwInput" style="display:block;font-size:12px;color:var(--ink-2);margin-bottom:6px;">输入测试密码（实时计算安全强度与反馈色）</label>
+          <input class="input-box" id="pwInput" type="text" placeholder="尝试输入字母 + 数字 + 符号..." value="Axis@2026" />
+          <div class="strength-track"><div class="strength-fill" id="pwFill"></div></div>
+          <div id="pwHint" style="font-family:var(--font-mono);font-size:11px;color:var(--ink-3);margin:6px 0 14px;">强度：强（含大小写、数字与符号）</div>
+
+          <div class="switch-row">
+            <div><strong style="font-size:13px;">GPU 合成层硬件加速</strong><div style="font-size:11.5px;color:var(--ink-3);">transform / opacity 零重排渲染</div></div>
+            <button class="switch" role="switch" aria-checked="true" type="button"></button>
+          </div>
+          <div class="switch-row">
+            <div><strong style="font-size:13px;">自动同步 SŌN 品牌色板</strong><div style="font-size:11.5px;color:var(--ink-3);">通过语义别名层实现一码多品牌</div></div>
+            <button class="switch" role="switch" aria-checked="true" type="button"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="icons">
+    <div class="container">
+      <div class="sec-header">
+        <div>
+          <div class="sec-kicker">04 / ICONOGRAPHY</div>
+          <h2>24px 像素对齐线性图标规范</h2>
+          <p>统一 24×24px 基准框与圆头端点。滑动实时检视不同线宽与字号下的光学平衡，点击任意图标直接复制原生 SVG 代码。</p>
+        </div>
+      </div>
+      <div class="icon-toolbar">
+        <label>SIZE: <input type="range" id="iconSizeRange" min="16" max="36" value="22" /> <span id="iconSizeVal">22px</span></label>
+        <label>STROKE: <input type="range" id="iconStrokeRange" min="10" max="26" value="18" /> <span id="iconStrokeVal">1.8px</span></label>
+      </div>
+      <div class="icon-grid" id="iconGrid"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container footer-inner">
+    <span>AXIS UI v2.0 · DESIGN ENGINEERING & MOTION SYSTEM</span>
+    <span>PORTFOLIO LAYER 3 · 弹簧物理引擎 · 高阶微交互 · 多品牌设计变量</span>
+  </div>
+</footer>
+
+<div class="drawer-backdrop" id="drawerBackdrop">
+  <div class="drawer-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong style="font-size:15px;">Design Token 实时审查抽屉</strong>
+      <button class="ctrl-btn" id="closeDrawerBtn" type="button">ESC ✕</button>
+    </div>
+    <p style="font-size:12.5px;color:var(--ink-2);">采用三层语义变量架构（Primitive → Semantic → Component），可在不修改一行组件代码的前提下完成全站暗色切换与跨品牌映射。</p>
+    <pre class="token-preview" id="drawerCode" style="flex:1;"></pre>
+    <button class="btn btn-primary" id="drawerCopyBtn" type="button">一键复制完整 Token JSON</button>
+  </div>
+</div>
+
+<div class="cmd-backdrop" id="cmdModal">
+  <div class="cmd-box">
+    <input class="cmd-input" id="cmdInput" type="text" placeholder="搜索命令：亮暗切换、SŌN 皮肤、触感音效、弹簧仿真..." />
+    <div class="cmd-list" id="cmdList"></div>
+  </div>
+</div>
+
+<div class="toast-stack" id="toastStack"></div>
+
+<script>
+(function(){
+  const root = document.documentElement;
+  const toastStack = document.getElementById('toastStack');
+  let sfxOn = false, audioCtx = null;
+
+  function playTick(freq = 520, dur = 0.032) {
+    if (!sfxOn) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(freq * 0.45, audioCtx.currentTime + dur);
+      g.gain.setValueAtTime(0.06, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + dur);
+    } catch(e){}
+  }
+
+  const sfxBtn = document.getElementById('sfxToggleBtn');
+  sfxBtn.addEventListener('click', () => {
+    sfxOn = !sfxOn; sfxBtn.classList.toggle('active', sfxOn);
+    sfxBtn.textContent = sfxOn ? '♪ 触感音效: 开' : '♪ 触感音效: 关';
+    playTick(680, 0.04);
+  });
+
+  function pushToast(msg, type = 'info') {
+    playTick(type === 'success' ? 760 : 500, 0.04);
+    const colors = { success: 'var(--success)', info: 'var(--accent)', warning: 'var(--warning)', danger: 'var(--danger)' };
+    const el = document.createElement('div');
+    el.className = 'toast-item';
+    el.style.borderLeftColor = colors[type] || colors.info;
+    el.innerHTML = `<span>${msg}</span><button style="border:none;background:none;color:var(--ink-3);cursor:pointer;">✕</button>`;
+    el.querySelector('button').addEventListener('click', () => el.remove());
+    toastStack.appendChild(el);
+    setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 2600);
+  }
+
+  let curBrand = 'axis', curRadius = '10px', curTheme = 'dark';
+  const tokenPreview = document.getElementById('tokenCodePreview');
+  const drawerCode = document.getElementById('drawerCode');
+
+  function getTokenJson() {
+    const cs = getComputedStyle(root);
+    return JSON.stringify({
+      brand: curBrand, mode: curTheme,
+      color: { bg: cs.getPropertyValue('--bg').trim(), surface: cs.getPropertyValue('--bg-elevated').trim(), accent: cs.getPropertyValue('--accent').trim() },
+      radius: { base: curRadius },
+      spring: { stiffness: Number(kSlider.value), damping: Number(cSlider.value), mass: Number((mSlider.value/10).toFixed(1)) }
+    }, null, 2);
+  }
+
+  function updateTokens() {
+    root.setAttribute('data-theme', curTheme);
+    root.setAttribute('data-brand', curBrand);
+    root.style.setProperty('--radius', curRadius);
+    const cs = getComputedStyle(root);
+    tokenPreview.textContent = `:root[data-brand="${curBrand}"][data-theme="${curTheme}"] {\n  --bg: ${cs.getPropertyValue('--bg').trim()};\n  --accent: ${cs.getPropertyValue('--accent').trim()};\n  --radius: ${curRadius};\n}`;
+    drawerCode.textContent = getTokenJson();
+  }
+
+  document.querySelectorAll('#brandPicker .pill-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#brandPicker .pill-opt').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active'); curBrand = btn.dataset.brand; updateTokens();
+      pushToast(`已切换品牌主题：${btn.textContent}`, 'info');
+    });
+  });
+  document.querySelectorAll('#radiusPicker .pill-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#radiusPicker .pill-opt').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active'); curRadius = btn.dataset.r; updateTokens(); playTick(600);
+    });
+  });
+
+  const themeBtn = document.getElementById('themeToggleBtn');
+  function toggleTheme() {
+    curTheme = curTheme === 'dark' ? 'light' : 'dark';
+    themeBtn.textContent = curTheme === 'dark' ? '☀ 亮色' : '☾ 暗色';
+    updateTokens(); playTick(540);
+  }
+  themeBtn.addEventListener('click', toggleTheme);
+
+  const rmBtn = document.getElementById('reduceMotionBtn');
+  rmBtn.addEventListener('click', () => {
+    const on = document.body.classList.toggle('reduced-motion');
+    rmBtn.classList.toggle('active', on);
+    pushToast(on ? '已开启减弱动画无障碍模式' : '已恢复完整物理动效', 'info');
+  });
+
+  document.getElementById('copyTokensBtn').addEventListener('click', () => {
+    if (navigator.clipboard) navigator.clipboard.writeText(tokenPreview.textContent).catch(()=>{});
+    pushToast('已复制 CSS Design Tokens', 'success');
+  });
+  document.getElementById('copyJsonBtn').addEventListener('click', () => {
+    if (navigator.clipboard) navigator.clipboard.writeText(getTokenJson()).catch(()=>{});
+    pushToast('已复制 JSON Tokens 规范', 'success');
+  });
+
+  const kSlider = document.getElementById('kSlider');
+  const cSlider = document.getElementById('cSlider');
+  const mSlider = document.getElementById('mSlider');
+  const framerCode = document.getElementById('framerCode');
+  const sGraph = document.getElementById('springGraph');
+  const sgCtx = sGraph.getContext('2d');
+  const pg = document.getElementById('springPlayground');
+  const puck = document.getElementById('springPuck');
+  const sLineEl = document.getElementById('sLineEl');
+  let sx = 0, sy = 0, vx = 0, vy = 0, sDrag = false;
+
+  function drawSpringCurve() {
+    const k = Number(kSlider.value), c = Number(cSlider.value), m = Number(mSlider.value) / 10;
+    document.getElementById('kVal').textContent = k;
+    document.getElementById('cVal').textContent = c;
+    document.getElementById('mVal').textContent = m.toFixed(1);
+    framerCode.textContent = `transition: {\n  type: "spring",\n  stiffness: ${k},\n  damping: ${c},\n  mass: ${m.toFixed(1)}\n}`;
+    drawerCode.textContent = getTokenJson();
+    const W = sGraph.width, H = sGraph.height;
+    sgCtx.clearRect(0, 0, W, H);
+    sgCtx.strokeStyle = 'rgba(150,160,180,0.24)'; sgCtx.setLineDash([4,4]);
+    sgCtx.beginPath(); sgCtx.moveTo(0, H * 0.35); sgCtx.lineTo(W, H * 0.35); sgCtx.stroke();
+    sgCtx.setLineDash([]);
+    let x = 0, v = 0, dt = 0.005;
+    sgCtx.beginPath();
+    for (let i = 0; i <= 300; i++) {
+      const a = (-k * (x - 1) - c * v) / m;
+      v += a * dt; x += v * dt;
+      const px = (i / 300) * W, py = H * 0.85 - x * (H * 0.5);
+      if (i === 0) sgCtx.moveTo(px, py); else sgCtx.lineTo(px, py);
+    }
+    sgCtx.strokeStyle = getComputedStyle(root).getPropertyValue('--accent').trim();
+    sgCtx.lineWidth = 2.6; sgCtx.stroke();
+  }
+
+  function stepSpring() {
+    if (!sDrag) {
+      const k = Number(kSlider.value), c = Number(cSlider.value), m = Number(mSlider.value) / 10, dt = 0.016;
+      vx += ((-k * sx - c * vx) / m) * dt; vy += ((-k * sy - c * vy) / m) * dt;
+      sx += vx * dt; sy += vy * dt;
+      if (Math.abs(sx) < 0.05 && Math.abs(vx) < 0.05) { sx = 0; vx = 0; }
+      if (Math.abs(sy) < 0.05 && Math.abs(vy) < 0.05) { sy = 0; vy = 0; }
+    }
+    puck.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px)`;
+    const w = pg.clientWidth / 2, h = pg.clientHeight / 2;
+    sLineEl.setAttribute('x1', w); sLineEl.setAttribute('y1', h);
+    sLineEl.setAttribute('x2', w + sx); sLineEl.setAttribute('y2', h + sy);
+    requestAnimationFrame(stepSpring);
+  }
+
+  pg.addEventListener('pointerdown', (e) => {
+    sDrag = true; pg.setPointerCapture(e.pointerId);
+    const r = pg.getBoundingClientRect();
+    sx = e.clientX - r.left - r.width / 2; sy = e.clientY - r.top - r.height / 2;
+    vx = 0; vy = 0; playTick(440);
+  });
+  pg.addEventListener('pointermove', (e) => {
+    if (!sDrag) return;
+    const r = pg.getBoundingClientRect();
+    sx = Math.max(-r.width/2 + 28, Math.min(r.width/2 - 28, e.clientX - r.left - r.width / 2));
+    sy = Math.max(-r.height/2 + 24, Math.min(r.height/2 - 24, e.clientY - r.top - r.height / 2));
+  });
+  pg.addEventListener('pointerup', () => { if (sDrag) { sDrag = false; playTick(720); } });
+
+  [kSlider, cSlider, mSlider].forEach(el => el.addEventListener('input', drawSpringCurve));
+  document.querySelectorAll('#springPresets .pill-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#springPresets .pill-opt').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      kSlider.value = btn.dataset.k; cSlider.value = btn.dataset.c; mSlider.value = Math.round(Number(btn.dataset.m) * 10);
+      drawSpringCurve(); sx = 120; vx = 0; playTick(620);
+    });
+  });
+  document.getElementById('pulseSpringBtn').addEventListener('click', () => { sx = 135; sy = -22; vx = 0; vy = 0; playTick(660); });
+  document.getElementById('copySpringBtn').addEventListener('click', () => {
+    if (navigator.clipboard) navigator.clipboard.writeText(framerCode.textContent).catch(()=>{});
+    pushToast('已复制弹簧物理参数配置', 'success');
+  });
+  updateTokens(); drawSpringCurve(); stepSpring();
+
+  const dock = document.getElementById('macDock');
+  const dockItems = Array.from(dock.querySelectorAll('.dock-item'));
+  dock.addEventListener('mousemove', (e) => {
+    dockItems.forEach(item => {
+      const r = item.getBoundingClientRect();
+      const dist = Math.abs(e.clientX - (r.left + r.width / 2));
+      const scale = 1 + 0.52 * Math.exp(-(dist * dist) / 4800);
+      item.style.transform = `scale(${scale.toFixed(3)}) translateY(${-((scale - 1) * 16).toFixed(1)}px)`;
+    });
+  });
+  dock.addEventListener('mouseleave', () => { dockItems.forEach(i => i.style.transform = 'scale(1)'); });
+  dockItems.forEach(i => i.addEventListener('click', () => pushToast(`已启动：${i.dataset.tip}`, 'info')));
+
+  const sonner = document.getElementById('sonnerDeck');
+  sonner.addEventListener('click', () => { sonner.classList.toggle('expanded'); playTick(580); });
+
+  const spot = document.getElementById('spotlightBox');
+  spot.addEventListener('mousemove', (e) => {
+    const r = spot.getBoundingClientRect();
+    spot.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    spot.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  });
+
+  const holdBtn = document.getElementById('holdBtn'), holdFill = document.getElementById('holdFill'), holdText = document.getElementById('holdText');
+  let holdTimer = null, holdStart = 0;
+  function startHold() {
+    if (holdBtn.classList.contains('done')) {
+      holdBtn.classList.remove('done'); holdFill.style.width = '0%'; holdText.textContent = '长按 1.2 秒确认删除'; return;
+    }
+    holdBtn.classList.add('holding'); holdStart = performance.now(); playTick(400);
+    holdTimer = setInterval(() => {
+      const pct = Math.min(100, ((performance.now() - holdStart) / 1200) * 100);
+      holdFill.style.width = pct.toFixed(1) + '%';
+      if (pct >= 100) {
+        clearInterval(holdTimer); holdBtn.classList.remove('holding'); holdBtn.classList.add('done');
+        holdText.textContent = '✓ 已安全删除（点击重置）';
+        pushToast('长按防误触操作已确认执行', 'success');
+      }
+    }, 16);
+  }
+  function cancelHold() { if (!holdBtn.classList.contains('holding')) return; clearInterval(holdTimer); holdBtn.classList.remove('holding'); holdFill.style.width = '0%'; }
+  holdBtn.addEventListener('pointerdown', startHold);
+  holdBtn.addEventListener('pointerup', cancelHold);
+  holdBtn.addEventListener('pointerleave', cancelHold);
+
+  const tickerEl = document.getElementById('tickerDisplay');
+  let tickerVal = 2048;
+  function renderTicker(val) {
+    const str = String(Math.max(0, Math.min(9999, val))).padStart(4, '0');
+    if (!tickerEl.children.length) {
+      tickerEl.innerHTML = `<span style="font-size:24px;margin-right:4px;color:var(--accent);">¥</span>` +
+        Array.from({length: 4}, () => `<div class="digit-col"><div class="digit-strip">${Array.from({length:10}, (_,n)=>`<span>${n}</span>`).join('')}</div></div>`).join('');
+    }
+    const strips = tickerEl.querySelectorAll('.digit-strip');
+    str.split('').forEach((ch, idx) => { strips[idx].style.transform = `translateY(${-Number(ch) * 48}px)`; });
+  }
+  renderTicker(tickerVal);
+  document.getElementById('tickPlus').addEventListener('click', () => { tickerVal += 256; renderTicker(tickerVal); playTick(680); });
+  document.getElementById('tickMinus').addEventListener('click', () => { tickerVal = Math.max(0, tickerVal - 128); renderTicker(tickerVal); playTick(460); });
+  document.getElementById('tickRand').addEventListener('click', () => { tickerVal = Math.floor(1000 + Math.random() * 8999); renderTicker(tickerVal); playTick(600); });
+
+  const island = document.getElementById('islandBox'), islandC = document.getElementById('islandContent');
+  let iState = 0;
+  function renderIsland() {
+    island.className = 'island-box' + (iState ? ` state-${iState}` : '');
+    if (iState === 0) islandC.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;font-family:var(--font-mono);font-size:11.5px;"><span style="color:#10B981;">● 432Hz 待机</span><span style="opacity:0.55;">点击切换</span></div>`;
+    else if (iState === 1) islandC.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;"><div><div style="font-size:12.5px;font-weight:600;">SŌN · 松林晨雾</div><div style="font-size:10.5px;opacity:0.6;font-family:var(--font-mono);">AMBIENT · 432Hz</div></div><div class="eq-bars"><i></i><i></i><i></i></div></div>`;
+    else islandC.innerHTML = `<div style="font-size:12px;font-weight:600;margin-bottom:8px;display:flex;justify-content:space-between;"><span>正在发布 AXIS v2.0</span><span style="color:#22D3EE;font-family:var(--font-mono);">86%</span></div><div style="height:5px;background:rgba(255,255,255,0.16);border-radius:99px;overflow:hidden;"><div style="width:86%;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));"></div></div>`;
+  }
+  island.addEventListener('click', () => { iState = (iState + 1) % 3; renderIsland(); playTick(640); });
+  renderIsland();
+
+  const dragList = document.getElementById('dragList');
+  let dragSrc = null;
+  dragList.addEventListener('dragstart', (e) => { dragSrc = e.target.closest('.drag-item'); if (dragSrc) dragSrc.classList.add('dragging'); });
+  dragList.addEventListener('dragend', () => { dragList.querySelectorAll('.drag-item').forEach(i => i.classList.remove('dragging', 'over')); playTick(640); });
+  dragList.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    const target = e.target.closest('.drag-item');
+    if (target && target !== dragSrc) {
+      dragList.querySelectorAll('.drag-item').forEach(i => i.classList.remove('over'));
+      target.classList.add('over');
+      const rect = target.getBoundingClientRect();
+      dragList.insertBefore(dragSrc, (e.clientY - rect.top) > rect.height / 2 ? target.nextSibling : target);
+    }
+  });
+
+  const holo = document.getElementById('holoCard'), sheen = document.getElementById('holoSheen');
+  holo.addEventListener('mousemove', (e) => {
+    const r = holo.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    holo.style.transform = `perspective(600px) rotateX(${((0.5 - y) * 20).toFixed(1)}deg) rotateY(${((x - 0.5) * 22).toFixed(1)}deg)`;
+    sheen.style.opacity = '1';
+    sheen.style.background = `linear-gradient(${(100 + x * 60).toFixed(0)}deg, transparent 15%, rgba(99,102,241,0.42) 45%, rgba(34,211,238,0.48) 55%, transparent 85%)`;
+  });
+  holo.addEventListener('mouseleave', () => { holo.style.transform = 'perspective(600px) rotateX(0) rotateY(0)'; sheen.style.opacity = '0'; });
+
+  const pwInput = document.getElementById('pwInput'), pwFill = document.getElementById('pwFill'), pwHint = document.getElementById('pwHint');
+  function evalPw() {
+    const v = pwInput.value; let score = 0;
+    if (v.length >= 6) score++; if (/[A-Z]/.test(v) && /[a-z]/.test(v)) score++; if (/\d/.test(v)) score++; if (/[^A-Za-z0-9]/.test(v)) score++;
+    const levels = [['15%','var(--danger)','强度：极弱'],['35%','var(--danger)','强度：弱'],['60%','var(--warning)','强度：中等'],['82%','var(--accent)','强度：良好'],['100%','var(--success)','强度：强（含大小写、数字与符号）']];
+    const [w, c, t] = levels[score]; pwFill.style.width = w; pwFill.style.background = c; pwHint.textContent = t; pwHint.style.color = c;
+  }
+  pwInput.addEventListener('input', evalPw); evalPw();
+
+  document.querySelectorAll('.switch').forEach(sw => sw.addEventListener('click', () => {
+    sw.setAttribute('aria-checked', String(sw.getAttribute('aria-checked') !== 'true')); playTick(620);
+  }));
+
+  const drawer = document.getElementById('drawerBackdrop');
+  document.getElementById('openDrawerBtn').addEventListener('click', () => { drawer.classList.add('open'); playTick(540); });
+  document.getElementById('closeDrawerBtn').addEventListener('click', () => drawer.classList.remove('open'));
+  drawer.addEventListener('click', (e) => { if (e.target === drawer) drawer.classList.remove('open'); });
+  document.getElementById('drawerCopyBtn').addEventListener('click', () => {
+    if (navigator.clipboard) navigator.clipboard.writeText(getTokenJson()).catch(()=>{});
+    pushToast('已复制完整 Token JSON', 'success');
+  });
+
+  const cmdModal = document.getElementById('cmdModal'), cmdInput = document.getElementById('cmdInput'), cmdList = document.getElementById('cmdList');
+  const COMMANDS = [
+    { label: '切换 暗色 / 亮色模式', key: 'Theme', act: toggleTheme },
+    { label: '开启 / 关闭 触感微音效', key: 'Audio', act: () => sfxBtn.click() },
+    { label: '切换到 SŌN 声纹茶品牌映射', key: 'Brand', act: () => { curBrand = 'son'; updateTokens(); pushToast('已切换 SŌN 映射', 'info'); } },
+    { label: '跳转到 胡克定律弹簧物理引擎', key: 'Physics', act: () => document.getElementById('spring-engine').scrollIntoView() },
+    { label: '打开 Token 实时审查抽屉', key: 'Tokens', act: () => drawer.classList.add('open') }
+  ];
+  function renderCmds(q = '') {
+    const f = COMMANDS.filter(c => c.label.toLowerCase().includes(q.toLowerCase()));
+    cmdList.innerHTML = f.map(c => `<div class="cmd-item"><span>${c.label}</span><kbd style="font-family:var(--font-mono);font-size:10.5px;">${c.key}</kbd></div>`).join('') || '<div style="padding:14px;font-size:12px;color:var(--ink-3);">无匹配命令</div>';
+    cmdList.querySelectorAll('.cmd-item').forEach((el, i) => el.addEventListener('click', () => { f[i].act(); cmdModal.classList.remove('open'); }));
+  }
+  document.getElementById('openCmdBtn').addEventListener('click', () => { cmdModal.classList.add('open'); cmdInput.value = ''; renderCmds(); setTimeout(() => cmdInput.focus(), 40); });
+  cmdModal.addEventListener('click', (e) => { if (e.target === cmdModal) cmdModal.classList.remove('open'); });
+  cmdInput.addEventListener('input', () => renderCmds(cmdInput.value));
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); cmdModal.classList.toggle('open'); if (cmdModal.classList.contains('open')) { cmdInput.value=''; renderCmds(); setTimeout(()=>cmdInput.focus(),40); } }
+    if (e.key === 'Escape') { cmdModal.classList.remove('open'); drawer.classList.remove('open'); }
+  });
+
+  const ICONS = [
+    ['search', '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'],
+    ['spark', '<path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/>'],
+    ['layers', '<path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="m2 13 10 5 10-5"/><path d="m2 18 10 5 10-5"/>'],
+    ['sliders', '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/>'],
+    ['command', '<path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/>'],
+    ['wave', '<path d="M2 12h2l2-5 3 10 3-14 3 14 2-5h5"/>'],
+    ['grid', '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>'],
+    ['check', '<circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/>'],
+    ['bell', '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>'],
+    ['bolt', '<path d="M13 2 3 14h8l-1 8 10-12h-8l1-8z"/>'],
+    ['eye', '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'],
+    ['lock', '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'],
+    ['share', '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>'],
+    ['download', '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>'],
+    ['sun', '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>'],
+    ['code', '<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>']
+  ];
+  const iconGrid = document.getElementById('iconGrid'), iconSizeRange = document.getElementById('iconSizeRange'), iconStrokeRange = document.getElementById('iconStrokeRange');
+  function renderIcons() {
+    const sz = iconSizeRange.value, sw = (iconStrokeRange.value / 10).toFixed(1);
+    document.getElementById('iconSizeVal').textContent = sz + 'px'; document.getElementById('iconStrokeVal').textContent = sw + 'px';
+    iconGrid.innerHTML = ICONS.map(([name, paths]) => `<div class="icon-cell" data-name="${name}"><svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${paths}</svg><span>${name}</span></div>`).join('');
+    iconGrid.querySelectorAll('.icon-cell').forEach(cell => cell.addEventListener('click', () => {
+      if (navigator.clipboard) navigator.clipboard.writeText(cell.querySelector('svg').outerHTML).catch(()=>{});
+      pushToast(`已复制 ${cell.dataset.name}.svg`, 'success');
+    }));
+  }
+  iconSizeRange.addEventListener('input', renderIcons); iconStrokeRange.addEventListener('input', renderIcons); renderIcons();
+})();
+</script>
+</body>
+</html>

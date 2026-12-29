@@ -1,0 +1,34 @@
+============================================================
+  第四境（雨夜东京 · 三维创意视觉）免重新编译热插拔指南
+============================================================
+
+当 GPT 完成《机械生物标本馆》和《光影巨构 24H》之后，只需 10 秒即可上线：
+
+【情况 A：只放 1 个单展馆作品】
+1. 把作品的整个网页文件夹内容（确保里面有 index.html）复制到本目录：
+   五境作品集_终版\works\layer4\
+2. 打开上级目录的 portfolio-config.json，找到 "sceneId": "04_tokyo_rain"：
+   - 将 "status": "coming_soon" 改为 "status": "ready"
+   - 将 "label" 改为作品名称（如 "进入机械生物标本馆"）
+3. 保存即可生效，完全不需要重新运行 npm build！
+
+【情况 B：同时放 2 个双展馆作品】
+1. 在本目录下新建两个子文件夹：
+   - works\layer4\fauna\   （放《机械生物标本馆》，内含 index.html）
+   - works\layer4\monolith\（放《光影巨构 24H》，内含 index.html）
+2. 打开 portfolio-config.json，将 04_tokyo_rain 的 "items" 改为两项：
+   "items": [
+     {
+       "label": "机械生物标本馆",
+       "sublabel": "CHRONO-FAUNA ARCHIVE",
+       "url": "./works/layer4/fauna/index.html",
+       "status": "ready"
+     },
+     {
+       "label": "光影巨构 24H",
+       "sublabel": "HELIOS MONOLITH 24H",
+       "url": "./works/layer4/monolith/index.html",
+       "status": "ready"
+     }
+   ]
+3. 保存即可生效，直接把整个「五境作品集_终版」拖到 Cloudflare Pages 即可全球上线！

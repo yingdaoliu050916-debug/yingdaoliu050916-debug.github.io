@@ -1,0 +1,4390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>许愿者的长夜 · THE LONG NIGHT OF WISHERS</title>
+  <style>
+/* ==========================================================================
+   《许愿者的长夜》 v2.0 — Museum-Grade Spatial Information Design Stylesheet
+   Aesthetic: Interstellar Deep-Space × Swiss Astronomical Editorial × Data-Gem Optics
+   ========================================================================== */
+:root {
+  --bg: #04070f;
+  --bg-deep: #02040a;
+  --ink: #edf1f8;
+  --ink-2: #a9b4c8;
+  --ink-3: #6c7890;
+  --ink-4: #455066;
+
+  --line: rgba(237, 241, 248, 0.10);
+  --line-strong: rgba(237, 241, 248, 0.22);
+  --glass: rgba(7, 11, 22, 0.72);
+  --glass-strong: rgba(6, 10, 20, 0.88);
+  --glass-border: rgba(210, 225, 255, 0.13);
+
+  /* Astronomical gemstone palette */
+  --gold: #f0c97a;
+  --gold-soft: rgba(240, 201, 122, 0.16);
+  --amber: #f3c86b;
+  --blue: #7ab8ff;
+  --ice: #9aa7bd;
+  --crimson: #ea6c7a;
+  --gem-gold-hi: #f9e6bc;
+
+  /* Editorial typography (Zero external CDN, cross-platform museum serif & mono) */
+  --serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", "SimSun", Georgia, serif;
+  --sans: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --nav-h: 58px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+body.mode-explore {
+  overflow: hidden;
+  height: 100vh;
+}
+
+.num {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Fixed Layered Visual Stage ---------- */
+#cosmos-bg,
+#stage-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+}
+
+#cosmos-bg {
+  z-index: 0;
+  pointer-events: none;
+}
+
+#stage-canvas {
+  z-index: 1;
+  pointer-events: auto;
+  cursor: grab;
+}
+
+#stage-canvas:active {
+  cursor: grabbing;
+}
+
+/* ---------- Top Reading Progress ---------- */
+#prog {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 0%;
+  background: linear-gradient(90deg, var(--gold), var(--blue));
+  box-shadow: 0 0 12px rgba(240, 201, 122, 0.6);
+  z-index: 60;
+  transition: width 0.08s linear;
+}
+
+body.mode-explore #prog {
+  opacity: 0;
+}
+
+/* ---------- Top Observatory Navigation Bar ---------- */
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--nav-h);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  background: linear-gradient(180deg, rgba(4, 7, 15, 0.88) 0%, rgba(4, 7, 15, 0.48) 72%, rgba(4, 7, 15, 0) 100%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  pointer-events: auto;
+}
+
+.brand-mark {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 14px rgba(240, 201, 122, 0.85);
+  display: inline-block;
+  transform: translateY(-1px);
+}
+
+.brand-title {
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--ink);
+}
+
+.brand-sub {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--ink-3);
+  text-transform: uppercase;
+}
+
+/* Mode Switcher Segmented Control */
+.mode-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(8, 13, 26, 0.78);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.mode-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--sans);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  padding: 6px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.3s var(--ease);
+}
+
+.mode-btn:hover {
+  color: var(--ink);
+}
+
+.mode-btn.on {
+  background: linear-gradient(135deg, rgba(240, 201, 122, 0.24), rgba(122, 184, 255, 0.18));
+  color: var(--gold);
+  border: 1px solid rgba(240, 201, 122, 0.38);
+  box-shadow: 0 0 18px rgba(240, 201, 122, 0.16);
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.audio-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: rgba(8, 13, 26, 0.72);
+  color: var(--ink-2);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.25s var(--ease);
+}
+
+.audio-btn:hover {
+  border-color: var(--gold);
+  color: var(--ink);
+}
+
+.audio-btn.active {
+  border-color: rgba(240, 201, 122, 0.55);
+  color: var(--gold);
+  background: rgba(240, 201, 122, 0.12);
+}
+
+.audio-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink-3);
+  transition: background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.audio-btn.active .audio-dot {
+  background: var(--gold);
+  box-shadow: 0 0 10px var(--gold);
+}
+
+/* ---------- STORY MODE: Scrollytelling Narrative Layer ---------- */
+#storyRoot {
+  position: relative;
+  z-index: 10;
+  pointer-events: none;
+  transition: opacity 0.45s var(--ease), transform 0.45s var(--ease);
+}
+
+body.mode-explore #storyRoot {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  height: 0;
+  overflow: hidden;
+}
+
+.story-act {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: 96px 40px 80px;
+  pointer-events: none;
+}
+
+.story-act--prelude {
+  align-items: flex-end;
+  padding-bottom: 64px;
+}
+
+.story-act--atlas {
+  min-height: auto;
+  display: block;
+  padding: 120px 40px 100px;
+  background: linear-gradient(180deg, rgba(4, 7, 15, 0) 0%, rgba(4, 7, 15, 0.86) 14%, rgba(4, 7, 15, 0.96) 100%);
+  pointer-events: auto;
+}
+
+.story-card {
+  width: min(440px, 100%);
+  pointer-events: auto;
+  padding: 28px 30px;
+  border-radius: 16px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.story-card--hero {
+  width: min(560px, 100%);
+  padding: 34px 36px;
+  background: rgba(5, 9, 19, 0.76);
+}
+
+.act-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.act-kicker::before {
+  content: "";
+  width: 18px;
+  height: 1px;
+  background: var(--gold);
+  opacity: 0.7;
+}
+
+.hero-title {
+  font-family: var(--serif);
+  font-size: clamp(34px, 4.4vw, 52px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0.08em;
+  color: #fff;
+  margin-bottom: 10px;
+}
+
+.hero-en {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  margin-bottom: 18px;
+}
+
+.act-title {
+  font-family: var(--serif);
+  font-size: clamp(22px, 2.2vw, 28px);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  color: #fff;
+  margin-bottom: 12px;
+}
+
+.act-copy {
+  font-size: 14px;
+  color: var(--ink-2);
+  line-height: 1.8;
+  margin-bottom: 18px;
+}
+
+.act-copy strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* KPI Strip in Prelude */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  padding: 16px 0;
+  margin: 18px 0 22px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.kpi-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.kpi-val {
+  font-family: var(--mono);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--gold);
+  line-height: 1.2;
+}
+
+.kpi-lbl {
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+/* Primary & Ghost Buttons */
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-primary {
+  appearance: none;
+  border: 1px solid rgba(240, 201, 122, 0.5);
+  background: linear-gradient(135deg, rgba(240, 201, 122, 0.22), rgba(240, 201, 122, 0.08));
+  color: var(--gold);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  padding: 10px 20px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.28s var(--ease);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, rgba(240, 201, 122, 0.34), rgba(122, 184, 255, 0.16));
+  box-shadow: 0 0 24px rgba(240, 201, 122, 0.24);
+  transform: translateY(-1px);
+}
+
+.btn-ghost {
+  appearance: none;
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--ink-2);
+  font-family: var(--sans);
+  font-size: 12px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.25s var(--ease);
+  text-decoration: none;
+}
+
+.btn-ghost:hover {
+  border-color: var(--ink-2);
+  color: #fff;
+}
+
+.scroll-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--ink-3);
+  margin-left: auto;
+}
+
+/* Status Legend Pills */
+.legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.leg-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+
+.leg-dot.done { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+.leg-dot.part { background: var(--blue); box-shadow: 0 0 8px var(--blue); }
+.leg-dot.none { background: var(--ice); }
+.leg-dot.bad  { background: var(--crimson); box-shadow: 0 0 8px var(--crimson); }
+
+/* Chronometer Scrubber inside Act III */
+.chrono-panel {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: rgba(3, 6, 14, 0.72);
+  border: 1px solid var(--line);
+}
+
+.chrono-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.chrono-year {
+  font-family: var(--mono);
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--gold);
+  letter-spacing: 0.04em;
+}
+
+.chrono-play {
+  appearance: none;
+  border: 1px solid rgba(240, 201, 122, 0.42);
+  background: rgba(240, 201, 122, 0.12);
+  color: var(--gold);
+  font-size: 12px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.chrono-play:hover,
+.chrono-play.active {
+  background: rgba(240, 201, 122, 0.26);
+  box-shadow: 0 0 14px rgba(240, 201, 122, 0.28);
+}
+
+.chrono-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(240, 201, 122, 0.35), rgba(122, 184, 255, 0.45));
+  outline: none;
+  margin: 10px 0 12px;
+  cursor: pointer;
+}
+
+.chrono-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--gold);
+  border: 2px solid #04070f;
+  box-shadow: 0 0 12px rgba(240, 201, 122, 0.85);
+}
+
+.chrono-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--ink-2);
+  margin-bottom: 6px;
+}
+
+.chrono-milestone {
+  font-size: 12px;
+  color: var(--blue);
+  line-height: 1.5;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+
+.chrono-milestone b { display: block; color: var(--gold); margin-bottom: 2px; }
+.chrono-milestone span { color: var(--ink-2); }
+
+/* Beacon Strip in Act V */
+.beacon-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 14px 0;
+}
+
+.beacon-chip {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--ink-2);
+  font-size: 11px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.22s var(--ease);
+}
+
+.beacon-chip:hover {
+  border-color: var(--gold);
+  color: #fff;
+}
+
+.beacon-chip.on {
+  background: rgba(240, 201, 122, 0.18);
+  border-color: rgba(240, 201, 122, 0.65);
+  color: var(--gold);
+}
+
+.beacon-note {
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: rgba(4, 8, 18, 0.7);
+  border-left: 2px solid var(--gold);
+  font-size: 13px;
+  color: var(--ink-2);
+  line-height: 1.75;
+}
+
+.beacon-note strong, .beacon-note b {
+  color: #fff;
+  font-family: var(--serif);
+  font-size: 15px;
+}
+
+.link-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--gold);
+  font-size: 12px;
+  cursor: pointer;
+  margin-top: 8px;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- Act VI: Editorial Data Appendix (Charts + Ledger + World Stats) ---------- */
+.atlas-shell {
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+.atlas-header {
+  max-width: 680px;
+  margin-bottom: 42px;
+}
+
+.atlas-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 28px;
+  align-items: start;
+  margin-bottom: 48px;
+}
+
+.panel-card {
+  padding: 24px 26px;
+  border-radius: 16px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(14px);
+}
+
+.panel-title {
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+.panel-sub {
+  font-size: 12px;
+  color: var(--ink-3);
+  margin-bottom: 18px;
+}
+
+.chart-stack {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.chart-box {
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: rgba(7, 11, 22, 0.72);
+  border: 1px solid var(--line);
+}
+
+.chart-box h4 {
+  font-family: var(--serif);
+  font-size: 14px;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.chart-box .c-sub {
+  font-size: 11px;
+  color: var(--ink-3);
+  margin-bottom: 14px;
+}
+
+/* Horizontal Bars */
+.hbar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.hbar-row {
+  display: grid;
+  grid-template-columns: 76px 1fr 34px;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 6px;
+  transition: background 0.2s ease;
+}
+
+.hbar-row:hover,
+.hbar-row.active {
+  background: rgba(240, 201, 122, 0.10);
+}
+
+.hbar-row.locked {
+  background: rgba(240, 201, 122, 0.18);
+  outline: 1px solid rgba(240, 201, 122, 0.45);
+}
+
+.hbar-lbl {
+  font-size: 12px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hbar-track {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.hbar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--blue), var(--gold));
+  transition: width 0.5s var(--ease);
+}
+
+.hbar-val {
+  font-size: 12px;
+  text-align: right;
+  color: var(--gold);
+}
+
+/* Era Stacked Bar Chart */
+.era-chart {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  align-items: end;
+  height: 170px;
+  padding-top: 12px;
+}
+
+.era-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  justify-content: flex-end;
+  cursor: pointer;
+  padding: 6px 4px;
+  border-radius: 8px;
+  transition: background 0.2s ease;
+}
+
+.era-col:hover,
+.era-col.active {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.era-col.locked {
+  background: rgba(240, 201, 122, 0.14);
+  outline: 1px solid rgba(240, 201, 122, 0.4);
+}
+
+.era-total {
+  font-size: 11px;
+  color: var(--ink-2);
+}
+
+.era-stack {
+  width: 24px;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.era-seg {
+  width: 100%;
+  min-height: 2px;
+}
+
+.era-seg.done { background: var(--amber); }
+.era-seg.part { background: var(--blue); }
+.era-seg.none { background: var(--ice); }
+.era-seg.bad  { background: var(--crimson); }
+
+.era-lbl {
+  font-size: 10px;
+  color: var(--ink-3);
+  text-align: center;
+}
+
+/* Donut Rate Chart */
+.donut-wrap {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.donut-wrap svg {
+  width: 124px;
+  height: 124px;
+  flex-shrink: 0;
+}
+
+.donut-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.donut-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ink-2);
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.donut-item:hover,
+.donut-item.active {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.donut-item.locked {
+  background: rgba(240, 201, 122, 0.14);
+  outline: 1px solid rgba(240, 201, 122, 0.4);
+}
+
+.donut-item i, .citem i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 6px;
+  flex-shrink: 0;
+}
+
+.bdot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 6px;
+}
+
+.dv {
+  color: var(--gold);
+  margin-left: auto;
+}
+
+/* Interactive Ledger */
+.ledger-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.lock-pill {
+  display: none;
+  font-size: 11px;
+  color: var(--gold);
+  border: 1px solid rgba(240, 201, 122, 0.45);
+  background: rgba(240, 201, 122, 0.12);
+  padding: 3px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.lock-pill.on, .lock-pill.show {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ledger-list {
+  max-height: 450px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 4px;
+}
+
+.ledger-list::-webkit-scrollbar { width: 5px; }
+.ledger-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+}
+
+.lrow {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.lrow:hover {
+  background: rgba(240, 201, 122, 0.09);
+  border-color: rgba(240, 201, 122, 0.3);
+  transform: translateX(2px);
+}
+
+.ly { font-size: 12px; color: var(--gold); }
+.lt { font-size: 13px; color: var(--ink); font-weight: 500; }
+.la { font-size: 11px; color: var(--ink-3); display: block; }
+.ls {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+/* Nation & Continent Breakdown (N = 105) */
+.world-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 24px;
+  margin-bottom: 42px;
+}
+
+.nat-row {
+  display: grid;
+  grid-template-columns: 74px 1fr 48px;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.nat-row:hover, .nat-row.active, .nat-row.on {
+  background: rgba(122, 184, 255, 0.14);
+}
+
+.nat-row.on { border-left: 2px solid var(--gold); }
+.nat-name { font-size: 13px; color: var(--ink); }
+.nat-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+.nat-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--blue), var(--gold));
+}
+.nat-pct { font-size: 12px; color: var(--gold); text-align: right; }
+
+.nation-detail {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: rgba(3, 6, 14, 0.7);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.nation-detail .hh { color: var(--gold); font-weight: 600; margin-bottom: 6px; }
+.nation-detail .rows { font-size: 12px; line-height: 1.75; }
+
+.cbar {
+  display: flex;
+  height: 18px;
+  border-radius: 999px;
+  overflow: hidden;
+  gap: 2px;
+  margin: 14px 0 18px;
+}
+
+.cbar-seg {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: #04070f;
+}
+
+.clist { display: flex; flex-direction: column; gap: 10px; }
+
+.citem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--ink-2);
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.finale-banner {
+  padding: 30px 34px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(240, 201, 122, 0.12), rgba(122, 184, 255, 0.08));
+  border: 1px solid rgba(240, 201, 122, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.finale-banner h3 { font-family: var(--serif); font-size: 20px; color: #fff; margin-bottom: 4px; }
+.finale-banner p { font-size: 13px; color: var(--ink-2); }
+
+/* ---------- EXPLORE MODE: Full-Screen Observatory HUD ---------- */
+#exploreHud {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s var(--ease), visibility 0.4s var(--ease);
+}
+
+body.mode-explore #exploreHud { opacity: 1; visibility: visible; }
+
+.hud-top {
+  position: absolute;
+  top: 72px;
+  left: 24px;
+  right: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.hud-group {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.hud-pill {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 12px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.22s var(--ease);
+}
+
+.hud-pill:hover { color: #fff; }
+.hud-pill.on {
+  background: rgba(240, 201, 122, 0.18);
+  border-color: rgba(240, 201, 122, 0.48);
+  color: var(--gold);
+}
+
+.hud-search {
+  pointer-events: auto;
+  width: 210px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-strong);
+  color: #fff;
+  font-size: 12px;
+  outline: none;
+  backdrop-filter: blur(14px);
+}
+
+.hud-search:focus { border-color: var(--gold); }
+
+.hud-chrono {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%) translateY(20px);
+  width: min(640px, calc(100vw - 40px));
+  pointer-events: auto;
+  padding: 14px 20px;
+  border-radius: 16px;
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.35s var(--ease);
+}
+
+.hud-chrono.show { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+
+.hud-hint {
+  position: absolute;
+  left: 24px;
+  bottom: 24px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-3);
+  letter-spacing: 0.08em;
+  background: rgba(4, 7, 15, 0.56);
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+}
+
+/* ---------- Floating Optical Tooltip ---------- */
+#tipbox {
+  position: fixed;
+  z-index: 80;
+  pointer-events: none;
+  max-width: 300px;
+  padding: 12px 15px;
+  border-radius: 10px;
+  background: rgba(5, 9, 20, 0.94);
+  border: 1px solid rgba(240, 201, 122, 0.36);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+  font-size: 12px;
+  color: var(--ink);
+  line-height: 1.55;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+
+#tipbox.show { opacity: 1; transform: translateY(0); }
+.tip-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; font-size: 11px; }
+.tip-badge { font-weight: 600; }
+.tip-years { font-family: var(--mono); color: var(--ink-3); font-size: 10.5px; }
+.tip-title { font-family: var(--serif); font-size: 15px; font-weight: 600; color: #fff; margin-bottom: 2px; }
+.tip-author { font-size: 11px; color: var(--ink-3); margin-bottom: 6px; }
+.tip-pre { font-size: 12px; color: var(--ink-2); line-height: 1.55; margin-bottom: 7px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.tip-cta { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.14em; color: var(--gold); opacity: 0.85; }
+
+/* ---------- Optical Dossier Drawer ---------- */
+#drawerOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(2, 4, 10, 0.58);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+}
+
+#drawerOverlay.open { opacity: 1; visibility: visible; }
+
+#drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(470px, 94vw);
+  z-index: 95;
+  background: rgba(6, 10, 22, 0.96);
+  border-left: 1px solid rgba(240, 201, 122, 0.24);
+  box-shadow: -24px 0 64px rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(102%);
+  transition: transform 0.38s var(--ease);
+}
+
+#drawer.open { transform: translateX(0); }
+
+.drawer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+#drawerIdx { font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em; color: var(--gold); }
+
+#drawerX {
+  appearance: none;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink-2);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+#drawerX:hover { color: #fff; border-color: var(--gold); }
+#drawerBody { flex: 1; overflow-y: auto; padding: 22px 24px 30px; }
+
+.dr-hero-row { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+
+#drawerGemCanvas {
+  width: 86px;
+  height: 86px;
+  border-radius: 12px;
+  background: radial-gradient(circle at center, rgba(240, 201, 122, 0.14), rgba(4, 7, 15, 0.9));
+  border: 1px solid var(--line-strong);
+  flex-shrink: 0;
+}
+
+.dr-badge {
+  display: inline-block;
+  font-size: 11px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(240, 201, 122, 0.45);
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+
+.dr-title { font-family: var(--serif); font-size: 21px; font-weight: 600; color: #fff; line-height: 1.3; }
+.dr-author { font-size: 12px; color: var(--ink-3); margin-top: 3px; }
+
+.dr-timeline { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+
+.dr-tcell {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.dr-tcell strong { display: block; font-family: var(--mono); font-size: 16px; color: var(--gold); margin-top: 2px; }
+
+.dr-section-lbl {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  margin: 16px 0 6px;
+}
+
+.dr-pre {
+  font-size: 13.5px;
+  color: var(--ink);
+  line-height: 1.8;
+  background: rgba(255, 255, 255, 0.03);
+  padding: 13px 15px;
+  border-radius: 10px;
+  border-left: 2px solid var(--gold);
+}
+
+.dr-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+
+.dr-meta-box {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.dr-meta-box span { display: block; font-size: 10.5px; color: var(--ink-3); }
+.dr-meta-box b { color: var(--ink); }
+
+.dr-actions { display: flex; gap: 8px; margin-top: 18px; }
+
+.dr-trace-btn, .dr-cmp-btn {
+  flex: 1;
+  appearance: none;
+  padding: 9px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.dr-trace-btn {
+  border: 1px solid rgba(240, 201, 122, 0.45);
+  background: rgba(240, 201, 122, 0.14);
+  color: var(--gold);
+}
+
+.dr-cmp-btn {
+  border: 1px solid rgba(122, 184, 255, 0.45);
+  background: rgba(122, 184, 255, 0.12);
+  color: var(--blue);
+}
+
+.dr-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.dr-nav button {
+  flex: 1;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--ink-2);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.dr-nav button:hover { color: #fff; border-color: var(--gold); }
+
+/* ---------- Dual-Star Comparison Modal ---------- */
+#cmpModal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(2, 4, 10, 0.72);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.28s ease;
+}
+
+#cmpModal.open { opacity: 1; visibility: visible; }
+
+.cmp-dialog {
+  width: min(760px, 100%);
+  max-height: 86vh;
+  overflow-y: auto;
+  padding: 26px 28px;
+  border-radius: 18px;
+  background: rgba(7, 11, 24, 0.96);
+  border: 1px solid rgba(240, 201, 122, 0.34);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.75);
+}
+
+.cmp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.cmp-head h3 { font-family: var(--serif); font-size: 19px; color: var(--gold); }
+
+#cmpClose {
+  appearance: none;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink-2);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.cmp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+.cmp-card {
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--line);
+}
+
+.cmp-card h4 { font-family: var(--serif); font-size: 16px; color: #fff; margin-bottom: 4px; }
+.cmp-meta { font-size: 12px; color: var(--ink-3); margin-bottom: 10px; }
+.cmp-nums { font-size: 13px; color: var(--gold); margin-bottom: 10px; }
+
+.cmp-summary {
+  margin-bottom: 16px;
+  padding: 13px 16px;
+  border-radius: 10px;
+  background: rgba(240, 201, 122, 0.08);
+  border: 1px solid rgba(240, 201, 122, 0.25);
+  font-size: 13px;
+  color: var(--ink);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 960px) {
+  .topbar { padding: 0 14px; }
+  .brand-sub { display: none; }
+  .story-act { padding: 86px 16px 60px; align-items: flex-end; }
+  .story-card, .story-card--hero { width: 100%; padding: 22px 20px; }
+  .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+  .atlas-grid, .world-grid, .chart-stack, .cmp-grid { grid-template-columns: 1fr; }
+  .hud-hint { display: none; }
+}
+  </style>
+</head>
+<body>
+  <!-- Fixed Deep-Space WebGL Background + Full-Viewport Spatial Information Stage -->
+  <canvas id="cosmos-bg" aria-hidden="true"></canvas>
+  <canvas id="stage-canvas" aria-label="许愿者的长夜 3D/2D 交互星图观测台"></canvas>
+  <div id="prog"></div>
+
+  <!-- Top Observatory Navigation -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark"></span>
+      <span class="brand-title">许愿者的长夜</span>
+      <span class="brand-sub">THE LONG NIGHT OF WISHERS · 1865–2026</span>
+    </div>
+
+    <nav class="mode-switch" aria-label="浏览模式切换">
+      <button type="button" class="mode-btn on" data-mode-btn="story">叙事长卷</button>
+      <button type="button" class="mode-btn" data-mode-btn="explore">自由观测台</button>
+    </nav>
+
+    <div class="topbar-right">
+      <button type="button" id="audioBtn" class="audio-btn" aria-pressed="false">
+        <span class="audio-dot"></span>
+        <span class="audio-txt">声景：关</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       MODE 1: STORY — 6-Act Cinematic Scrollytelling Information Exhibition
+       ====================================================================== -->
+  <main id="storyRoot">
+    <!-- ACT I: PRELUDE (3D Chronos Helix) -->
+    <section class="story-act story-act--prelude" data-act="prelude">
+      <div class="story-card story-card--hero">
+        <div class="act-kicker">ACT I · PROLOGUE · 3D CHRONOS HELIX</div>
+        <h1 class="hero-title">许愿者的长夜</h1>
+        <div class="hero-en">81 SCI-FI PROPHECIES MEASURED AGAINST HUMAN REALITY</div>
+        <p class="act-copy">
+          从 1865 年凡尔纳笔下的登月炮弹，到 2026 年仍在等待兑现的深空奇点——这件信息图表交互作品收集了跨越一个半世纪的 <strong>81 项经典科幻预言</strong>。右侧悬浮的 3D 时间螺旋中，每一颗多面体光学宝石都是一次人类对未来的许愿。你可以直接拖拽旋转星轨，或点击任意宝石开启档案。
+        </p>
+
+        <div class="kpi-grid">
+          <div class="kpi-cell">
+            <span class="kpi-val" id="kpiTotal">81</span>
+            <span class="kpi-lbl">科幻预言样本</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-val" id="kpiMinYear">1865</span>
+            <span class="kpi-lbl">最早预言年份</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-val" id="kpiMaxWait">145年</span>
+            <span class="kpi-lbl">最长等待跨度</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-val" id="kpiAvgWait">34年</span>
+            <span class="kpi-lbl">平均兑现耗时</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-val" id="kpiDone">16</span>
+            <span class="kpi-lbl">已完全实现</span>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="enterExploreBtn" class="btn-primary">进入全屏自由观测台 ↗</button>
+          <span class="scroll-cue">向下滚动开启六幕导览 ↓</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT II: LIGHT-BEAM MATRIX (26° Panoramic Infographic) -->
+    <section class="story-act" data-act="matrix">
+      <div class="story-card">
+        <div class="act-kicker">ACT II · 26° LIGHT-BEAM MATRIX</div>
+        <h2 class="act-title">每一束斜光，都是一次跨越世纪的等待</h2>
+        <p class="act-copy">
+          将 3D 螺旋展平为经典天文光学矩阵：每条斜向光束连接着预言的<strong>创作年份（起点）</strong>与<strong>现实兑现年份（终点）</strong>。光束越长，人类在长夜中等待的时间就越久。悬停任意宝石，即可沿着它的历史轨迹回望那场跨越时代的对话。
+        </p>
+        <div class="legend-row">
+          <span class="leg-item"><i class="leg-dot done"></i>已实现 (16)</span>
+          <span class="leg-item"><i class="leg-dot part"></i>部分实现 (50)</span>
+          <span class="leg-item"><i class="leg-dot none"></i>尚未实现 (11)</span>
+          <span class="leg-item"><i class="leg-dot bad"></i>已证伪 / 落空 (4)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT III: REALITY TIME-CURTAIN (Chronometer Ignition) -->
+    <section class="story-act" data-act="chrono">
+      <div class="story-card">
+        <div class="act-kicker">ACT III · REALITY TIME-CURTAIN</div>
+        <h2 class="act-title">拨动时间之幕：看幻想何时点亮现实</h2>
+        <p class="act-copy">
+          现实并非匀速追赶幻想。拖动下方天文计时器，或点击播放，观察 <strong>1865 → 2026</strong> 的现实时间之幕横扫星图——每当时间线跨过某项预言的兑现年份，对应的光束就会在星空中被瞬间点亮，激起脉冲涟漪。
+        </p>
+
+        <div class="chrono-panel">
+          <div class="chrono-head">
+            <span class="chrono-year" id="storyYearVal">2026</span>
+            <button type="button" id="storyPlayBtn" class="chrono-play">▶ 播放兑现史</button>
+          </div>
+          <input type="range" id="storySlider" class="chrono-slider" min="1865" max="2026" value="2026" step="1" aria-label="时间之幕年份滑块" />
+          <div class="chrono-stats" id="storyChronoStats">截至 2026 年：已点亮 66 项现实回响</div>
+          <div class="chrono-milestone" id="storyMilestone">2026 · 生成式 AI、脑机接口与商业航天持续改写人类技术边界</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT IV: DREAM CONSTELLATIONS (6 Thematic Clusters) -->
+    <section class="story-act" data-act="clusters">
+      <div class="story-card">
+        <div class="act-kicker">ACT IV · SIX DREAM CONSTELLATIONS</div>
+        <h2 class="act-title">人类最执着的六大未来星群</h2>
+        <p class="act-copy">
+          当 81 颗数据宝石按技术母题自动引力聚合，人类的想象力清晰地分化为六大星群：<strong>深空探索、赛博与虚拟、人工智能、生命科学、社会与城市、物理奇点</strong>。每座星群外圈的金色弧线，实时标示着该领域的现实兑现率——信息与算法已近黄昏，而物理奇点与深空航行仍处于漫长黑夜。
+        </p>
+      </div>
+    </section>
+
+    <!-- ACT V: 13 BEACONS (3D Optical Gem Sculptures) -->
+    <section class="story-act" data-act="beacons">
+      <div class="story-card">
+        <div class="act-kicker">ACT V · THIRTEEN OPTICAL BEACONS</div>
+        <h2 class="act-title">十三座灯塔：纯代码雕刻的 3D 数据宝石</h2>
+        <p class="act-copy">
+          在 81 项预言中，有 13 部里程碑作品如灯塔般定义了不同时代的技术审美。我们为每一部灯塔作品定制了专属的<strong>3D 光学多面体星雕</strong>——从双螺旋基因链、行星发动机到克拉克同步轨道环。点击下方铭牌切换聚焦：
+        </p>
+        <div id="beaconStrip" class="beacon-strip"></div>
+        <div id="beaconNote" class="beacon-note"></div>
+      </div>
+    </section>
+
+    <!-- ACT VI: GLOBAL ATLAS & INTERACTIVE DATA APPENDIX -->
+    <section class="story-act story-act--atlas" data-act="atlas">
+      <div class="atlas-shell">
+        <div class="atlas-header">
+          <div class="act-kicker">ACT VI · GLOBAL ATLAS &amp; VERIFIED ARCHIVE</div>
+          <h2 class="act-title">统计解构与世界星图：谁在替人类许愿？</h2>
+          <p class="act-copy">
+            信息设计的严谨在于每一颗星辰都可被回溯、交叉筛选与量化验证。下方汇总了全部 81 项预言的等待耗时、年代演进、兑现状态、媒介类型，以及拓展至 <strong>N = 105</strong> 的全球科幻创作版图。悬停任意图表条目可即时预览，点击则可锁定档案列表。
+          </p>
+        </div>
+
+        <!-- Charts + Synchronized Ledger -->
+        <div class="atlas-grid">
+          <div id="chartCol" class="chart-stack">
+            <div class="chart-box">
+              <h4>等待跨度分布</h4>
+              <div class="c-sub">从预言诞生到现实兑现的耗时区间</div>
+              <div id="waitChart"></div>
+            </div>
+            <div class="chart-box">
+              <h4>年代演进与兑现构成</h4>
+              <div class="c-sub">1865–2020s 各时期预言数量与状态堆叠</div>
+              <div id="yearChart"></div>
+            </div>
+            <div class="chart-box">
+              <h4>现实兑现率全景</h4>
+              <div class="c-sub">81 项样本的四维状态占比</div>
+              <div id="rateChart"></div>
+            </div>
+            <div class="chart-box">
+              <h4>预言媒介载体</h4>
+              <div class="c-sub">小说、电影、剧集与跨媒介分布</div>
+              <div id="tyChart"></div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="ledger-head">
+              <div>
+                <div class="panel-title" id="ledgerTitle">全部科幻预言档案</div>
+                <div class="panel-sub"><span id="ledgerCount" class="num">81</span> 条记录 · <span id="ledgerHint">悬停左侧图表预览，点击锁定</span></div>
+              </div>
+              <button type="button" id="lockPill" class="lock-pill">已锁定 · 点击解除 ×</button>
+            </div>
+            <div id="ledgerList" class="ledger-list"></div>
+          </div>
+        </div>
+
+        <!-- N = 105 Nation & Continent Stats -->
+        <div class="world-grid">
+          <div class="panel-card">
+            <div class="panel-title">全球创作者国别分布（N = 105）</div>
+            <div class="panel-sub">涵盖 10 个国家/地区的经典科幻预言样本 · 点击查看代表作</div>
+            <div id="natList"></div>
+            <div id="nation-detail" class="nation-detail"></div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-title">三大洲想象力版图占比</div>
+            <div class="panel-sub">欧洲 50% · 北美洲 45% · 亚洲 5%（含中国刘慈欣、日本赛博朋克脉络）</div>
+            <div id="cbar" class="cbar"></div>
+            <div id="clist" class="clist"></div>
+          </div>
+        </div>
+
+        <!-- Finale Call-to-Action -->
+        <div class="finale-banner">
+          <div>
+            <h3>意犹未尽？切换到全屏自由观测台</h3>
+            <p>在无遮挡的 100vw × 100vh 空间中自由切换五种星图拓扑、检索全部 81 项预言，或开启「双星对比」直接对照任意两项预言的等待跨度。</p>
+          </div>
+          <button type="button" id="finaleExploreBtn" class="btn-primary">打开自由观测台 ↗</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================================
+       MODE 2: EXPLORE — Full-Screen 100vh Interactive Observatory HUD
+       ====================================================================== -->
+  <aside id="exploreHud" aria-label="自由观测台控制栏">
+    <div class="hud-top">
+      <div class="hud-group" role="group" aria-label="视图拓扑切换">
+        <button type="button" class="hud-pill on" data-view-btn="helix">3D 时间螺旋</button>
+        <button type="button" class="hud-pill" data-view-btn="matrix">26° 光束矩阵</button>
+        <button type="button" class="hud-pill" data-view-btn="clusters">六大梦境星群</button>
+        <button type="button" class="hud-pill" data-view-btn="beacons">13 座灯塔星雕</button>
+        <button type="button" class="hud-pill" data-view-btn="atlas">全球星图</button>
+      </div>
+
+      <div class="hud-group" role="group" aria-label="兑现状态筛选">
+        <button type="button" class="hud-pill on" data-status-btn="all">全部 81</button>
+        <button type="button" class="hud-pill" data-status-btn="done">已实现</button>
+        <button type="button" class="hud-pill" data-status-btn="part">部分实现</button>
+        <button type="button" class="hud-pill" data-status-btn="none">未实现</button>
+        <button type="button" class="hud-pill" data-status-btn="bad">已证伪</button>
+      </div>
+
+      <input type="search" id="exploreSearch" class="hud-search" placeholder="搜索作品、作者、预言关键词…" aria-label="搜索预言" />
+    </div>
+
+    <div id="exploreChronoWrap" class="hud-chrono">
+      <span class="chrono-year" id="exploreYearVal" style="font-size:22px;">2026</span>
+      <input type="range" id="exploreSlider" class="chrono-slider" min="1865" max="2026" value="2026" step="1" style="margin:0;flex:1;" aria-label="观测台时间之幕滑块" />
+      <button type="button" id="explorePlayBtn" class="chrono-play">▶ 播放兑现史</button>
+    </div>
+
+    <div class="hud-hint">拖拽旋转 3D 视图 · 悬停查看光学提示 · 点击任意宝石开启档案与双星对比 · ESC 关闭</div>
+  </aside>
+
+  <!-- Floating Tooltip -->
+  <div id="tipbox" role="tooltip"></div>
+
+  <!-- Optical Dossier Drawer -->
+  <div id="drawerOverlay"></div>
+  <aside id="drawer" aria-label="预言详情档案抽屉">
+    <div class="drawer-top">
+      <span id="drawerIdx">CASE 01 / 81</span>
+      <button type="button" id="drawerX" aria-label="关闭档案">×</button>
+    </div>
+    <div id="drawerBody"></div>
+  </aside>
+
+  <!-- Dual-Star Comparison Modal -->
+  <div id="cmpModal" role="dialog" aria-modal="true" aria-label="双星对比">
+    <div class="cmp-dialog">
+      <div class="cmp-head">
+        <h3>双星对比 · DUAL-STAR BENCHMARK</h3>
+        <button type="button" id="cmpClose" aria-label="关闭对比">×</button>
+      </div>
+      <div id="cmpBody"></div>
+    </div>
+  </div>
+
+  <script>
+/* ===== data.js ===== */
+/* ==========================================================================
+   《许愿者的长夜》v2.0 数据与策展层
+   100% 保留 81 条原始预想、13 部代表名篇与 N=105 来源地统计
+   新增：6 大人类梦想主题星云（确定性归类）与 1865–2026 现实兑现里程碑
+   ========================================================================== */
+(function (global) {
+  'use strict';
+
+  var CASES = [
+    {"i":0,"t":"从地球到月球","a":"Jules Verne","c":"法国","ty":"小说","pre":"炮弹式载人飞行器把人送往月球，并把月球作为可实际抵达的目的地","st":"部分实现","y0":1865,"y1":1968,"w":103,"bad":false},
+    {"i":1,"t":"环绕月球","a":"Jules Verne（法国）","c":"法国","ty":"小说","pre":"载人飞行器绕月飞行并返回地球","st":"已实现","y0":1870,"y1":1968,"w":98,"bad":false},
+    {"i":2,"t":"《乌有乡》(Erewhon; Or, Over the Range)","a":"塞缪尔·巴特勒（Samuel Butler）","c":"英国","ty":"长篇小说","pre":"「机器之书」一章论证：机器正在以自己的方式进化，其演进速度远快于动植物，因此无法排除机器最终发展出自我意识、进而取代人类——而且这是人类无法阻止的。","st":"部分实现","y0":1872,"y1":2017,"w":145,"bad":false},
+    {"i":3,"t":"《征服者罗比尔》(Robur le Conquérant)","a":"儒勒·凡尔纳（Jules Verne）","c":"法国","ty":"长篇小说","pre":"「信天翁号」——一种靠多组水平与垂直螺旋桨垂直起降、可悬停并可高速飞行的重型航空器，作者在书中明确把它称作「直升机」，并论证旋翼飞行优于气球。","st":"部分实现","y0":1886,"y1":1939,"w":53,"bad":false},
+    {"i":4,"t":"《回顾：2000—1887》","a":"爱德华·贝拉米","c":"美国","ty":"长篇小说","pre":"取消货币买卖，公民每年在公账获得年度份额信用，发给一张 credit card，凭卡在全国公共仓库取物，店员在方格上打孔核销","st":"已实现","y0":1888,"y1":1950,"w":62,"bad":false},
+    {"i":5,"t":"《时间机器》(The Time Machine: An Invention)","a":"H. G. 威尔斯（Herbert George Wells）","c":"英国","ty":"中篇小说","pre":"时间是与长、宽、高并列的第四维；只要能在第四维上移动，人就可以乘坐机器在时间中前后旅行。","st":"部分实现","y0":1895,"y1":1908,"w":13,"bad":false},
+    {"i":6,"t":"《莫罗博士岛》","a":"H. G. 威尔斯","c":"英国","ty":"长篇小说","pre":"流放孤岛的生理学家用活体解剖把动物改造成类人“兽人”，并以“法律”压制其兽性，最终崩坏","st":"未实现","y0":1896,"y1":2021,"w":125,"bad":false},
+    {"i":7,"t":"《隐身人》(The Invisible Man: A Grotesque Romance)","a":"H. G. 威尔斯（Herbert George Wells）","c":"英国","ty":"长篇小说","pre":"通过改变人体对光的折射与反射，使一个人变成肉眼完全不可见——不是靠遮蔽或伪装，而是让物质本身的光学性质改变。","st":"部分实现","y0":1897,"y1":2006,"w":109,"bad":false},
+    {"i":8,"t":"世界大战","a":"H. G. Wells","c":"英国","ty":"小说","pre":"火星作为可被人类研究、接触的邻近行星；火星生命来到地球","st":"部分实现","y0":1898,"y1":1965,"w":67,"bad":false},
+    {"i":9,"t":"《世界大战》(The War of the Worlds)","a":"H. G. 威尔斯（Herbert George Wells）","c":"英国","ty":"长篇小说","pre":"火星人使用「热射线」——一种看不见、以光速行进、触物即燃的定向能武器，能瞬间烧穿人与建筑。","st":"部分实现","y0":1898,"y1":1960,"w":62,"bad":false},
+    {"i":10,"t":"《当睡者醒来时》(When the Sleeper Wakes)","a":"H. G. 威尔斯（Herbert George Wells）","c":"英国","ty":"长篇小说","pre":"未来的城市之间已有固定的航空客运班次，人们从专门的起降场登机往返各大城市——航空交通成为日常公共交通。","st":"部分实现","y0":1899,"y1":1903,"w":4,"bad":false},
+    {"i":11,"t":"月球上的第一批人","a":"H. G. Wells（英国）","c":"英国","ty":"小说","pre":"人类乘坐飞行器前往月球并在月面活动","st":"已实现","y0":1901,"y1":1969,"w":68,"bad":false},
+    {"i":12,"t":"《在地球之外》","a":"康斯坦丁·齐奥尔科夫斯基","c":"俄国","ty":"工程论文 ／ 长篇小说（双载体，须标明所引哪一端）","pre":"以液体燃料多级火箭进入太空；设有人造重力旋转空间站与密闭生态循环","st":"已实现","y0":1903,"y1":1957,"w":54,"bad":false},
+    {"i":13,"t":"《红星》","a":"亚历山大·波格丹诺夫","c":"俄国","ty":"长篇小说","pre":"以“辐射物质”衰变供能的核动力飞船；飞船上装有计算机；火星为高度发达的共产主义社会","st":"部分实现","y0":1908,"y1":1964,"w":56,"bad":false},
+    {"i":14,"t":"《拉尔夫 124C 41+》(Ralph 124C 41+: A Romance of the Year 2660)","a":"雨果·根斯巴克（Hugo Gernsback）","c":"美国","ty":"长篇小说","pre":"用无线电波探测远处物体的位置与运动（书中第 152 页描述的一套装置），以及对未来的「电视电话」——点对点可视通话。","st":"部分实现","y0":1911,"y1":1935,"w":24,"bad":false},
+    {"i":15,"t":"《失落的世界》(The Lost World)","a":"阿瑟·柯南·道尔（Arthur Conan Doyle）","c":"英国","ty":"长篇小说","pre":"在亚马逊深处一处与世隔绝的高原上，被认为早已在白垩纪灭绝的史前生物（翼手龙、恐龙等）一直存活至今——「灭绝」可能只是人类的观察盲区。","st":"部分实现","y0":1912,"y1":1938,"w":26,"bad":false},
+    {"i":16,"t":"《获得自由的世界》","a":"H. G. 威尔斯","c":"英国","ty":"长篇小说","pre":"首先使用“atomic bomb”一词，并描写核战争、持续爆炸的炸弹与放射性残留","st":"已实现","y0":1914,"y1":1945,"w":31,"bad":false},
+    {"i":17,"t":"《火星上的思想传递》","a":"雨果·根斯巴克","c":"美国","ty":"短篇小说（＋杂志创刊词）","pre":"为「科学＋虚构」这一新型故事取名 scientifiction——即后来 \"science fiction\" 一词的前身","st":"已实现","y0":1916,"y1":1929,"w":13,"bad":false},
+    {"i":18,"t":"《R.U.R.》","a":"卡雷尔·恰佩克","c":"捷克斯洛伐克","ty":"舞台剧本","pre":"","st":"已实现","y0":1920,"y1":1961,"w":41,"bad":false},
+    {"i":19,"t":"《阿爱里塔》( Aelita)","a":"阿列克谢·托尔斯泰","c":"俄国","ty":"中篇小说","pre":"以脉冲爆震火箭飞往火星；火星存在先进但阶级对立的文明；返程出现时间膨胀","st":"部分实现","y0":1923,"y1":2008,"w":85,"bad":false},
+    {"i":20,"t":"《我们》","a":"叶夫根尼·扎米亚京","c":"俄国","ty":"长篇小说","pre":"“大一统国”全体住宅为透明玻璃墙，居民彼此可视；街上架设薄膜自动登记所有街头谈话并送交守护者局；居民以编号代名","st":"已实现","y0":1924,"y1":1927,"w":3,"bad":false},
+    {"i":21,"t":"《大都会》(Metropolis)","a":"特娅·冯·哈堡（Thea von Harbou）","c":"德国","ty":"长篇小说","pre":"当工人彻底被机器取代时，用「机器造人」——一个外表与人类无异、可代替人劳动的「机器—人」（Maschinenmensch）来承接全部体力劳动。","st":"部分实现","y0":1926,"y1":null,"w":0,"bad":false},
+    {"i":22,"t":"《美丽新世界》","a":"奥尔德斯·赫胥黎","c":"英国","ty":"长篇小说","pre":"性与生育彻底分离，人人随身携带国家配给的避孕品，12—17 岁每周进行“马尔萨斯操练”","st":"已实现","y0":1932,"y1":1960,"w":28,"bad":false},
+    {"i":23,"t":"《诚如所思》","a":"万尼瓦尔·布什","c":"美国","ty":"期刊论文（非小说）","pre":"“Memex”——可存入个人全部书籍、记录与通信，并以极高速度检索的电机械书桌；用户可在任意两份材料间建立“联想路径”，并把路径传给朋友","st":"已实现","y0":1945,"y1":1989,"w":44,"bad":false},
+    {"i":24,"t":"《地外中继》","a":"阿瑟·克拉克","c":"英国","ty":"期刊论文（非小说）","pre":"一颗位于正确高度的卫星将以 24 小时绕行地球一周而悬停于同一地点上空；三座相隔 120° 的中继站即可覆盖全球（该轨道后被命名为克拉克轨道）","st":"已实现","y0":1945,"y1":1964,"w":19,"bad":false},
+    {"i":25,"t":"通信卫星","a":"Arthur C. Clarke","c":"英国","ty":"","pre":"设想利用地球同步轨道卫星进行全球无线电通信","st":"高度实现","y0":1945,"y1":1960,"w":15,"bad":false},
+    {"i":26,"t":"Rocket Ship Galileo","a":"Robert A. Heinlein","c":"美国","ty":"小说","pre":"青少年参与火箭航天、月球任务和月面探索","st":"部分实现","y0":1947,"y1":1969,"w":22,"bad":false},
+    {"i":27,"t":"《一九八四》","a":"乔治·奥威尔","c":"英国","ty":"长篇小说","pre":"「电幕」(telescreen)——既接收又发送的双向电视装置，只能调暗、无法关闭，使公民时刻可能处于被看与被听的状态，同时持续播送宣传","st":"部分实现","y0":1949,"y1":2013,"w":64,"bad":false},
+    {"i":28,"t":"《我，机器人》(I, Robot)","a":"艾萨克·阿西莫夫","c":"美国","ty":"短篇集","pre":"以“机器人三定律”作为成文的机器行为准则，约束机器人不得伤害人类、须服从命令、须自保","st":"部分实现","y0":1950,"y1":2007,"w":57,"bad":false},
+    {"i":29,"t":"火星编年史","a":"Ray Bradbury","c":"美国","ty":"小说集","pre":"人类前往火星并建立定居点","st":"部分实现","y0":1950,"y1":1976,"w":26,"bad":false},
+    {"i":30,"t":"Farmer in the Sky","a":"Robert A. Heinlein","c":"美国","ty":"小说","pre":"人类向木星卫星迁移、殖民和进行太空农业","st":"部分实现","y0":1950,"y1":1970,"w":20,"bad":false},
+    {"i":31,"t":"Cities in Flight","a":"James Blish（美国）","c":"美国","ty":"小说系列","pre":"城市整体进入太空并进行长期星际迁徙","st":"未实现","y0":1950,"y1":null,"w":0,"bad":false},
+    {"i":32,"t":"《火星纪事》(The Martian Chronicles)","a":"雷·布拉德伯里（Ray Bradbury）","c":"美国","ty":"短篇集（以长篇形式串联）","pre":"人类在火星建立殖民地，并遭遇火星原有文明与城市","st":"未实现","y0":1950,"y1":null,"w":0,"bad":false},
+    {"i":33,"t":"The Sands of Mars","a":"Arthur C. Clarke","c":"英国","ty":"小说","pre":"人类前往火星、建立火星设施并讨论火星殖民","st":"部分实现","y0":1951,"y1":1971,"w":20,"bad":false},
+    {"i":34,"t":"《基地》(Foundation)","a":"艾萨克·阿西莫夫","c":"美国","ty":"短篇集 → 长篇","pre":"以统计力学方法研究人类社会，在个体行为不可预测的前提下高精度预言数十亿人以上群体的宏观历史走向","st":"未实现","y0":1951,"y1":null,"w":0,"bad":false},
+    {"i":35,"t":"《天空岛》(Islands in the Sky)","a":"亚瑟·克拉克（Arthur C. Clarke）","c":"英国","ty":"长篇小说（青少年科幻）","pre":"地球轨道上已建成可长期住人的大型空间站，少年乘火箭上站，在轮形站里经历失重与自转产生的「重力」、轨道航行和站外作业。","st":"部分实现","y0":1952,"y1":1998,"w":46,"bad":false},
+    {"i":36,"t":"《自动钢琴》(Player Piano)","a":"库尔特·冯内古特（Kurt Vonnegut Jr.）","c":"美国","ty":"长篇小说","pre":"美国实现全面自动化：工厂生产与政治经济决策都交给机器，被机器顶替的工人失去劳动和生活的意义，社会裂成工程师／管理者与「多余的人」两半。","st":"部分实现","y0":1952,"y1":null,"w":0,"bad":false},
+    {"i":37,"t":"《华氏 451 度》","a":"雷·布拉德伯里","c":"美国","ty":"长篇小说（源出中篇）","pre":"家庭四面墙被「电视墙」(parlor walls) 取代，成为沉浸式、可互动、并取代人际关系的娱乐装置","st":"部分实现","y0":1953,"y1":1997,"w":44,"bad":false},
+    {"i":38,"t":"《从地球到火星》","a":"郑文光","c":"中国","ty":"短篇小说","pre":"三名中国少年驾火箭船飞向火星，绕火星一圈（作者当时不知火星表面情况，未让角色登陆）","st":"已实现","y0":1954,"y1":2021,"w":67,"bad":false},
+    {"i":39,"t":"〈最后的问题〉","a":"艾萨克·阿西莫夫","c":"美国","ty":"短篇小说","pre":"人类一代代向同一台超级计算机（Multivac 及其后继）追问「宇宙的熵净增能否逆转」，机器每次都答「数据不足」，直到宇宙热寂之后，那台机器终于求出答案，并说出「要有光」","st":"未实现","y0":1956,"y1":2022,"w":66,"bad":false},
+    {"i":40,"t":"《星船伞兵》(Starship Troopers)","a":"罗伯特·海因莱因（Robert A. Heinlein）","c":"美国","ty":"长篇小说","pre":"步兵穿着「动力装甲」作战：一套随人体肌肉动作同步驱动、成倍放大力量与负重、并集成装甲防护、通讯与火力的可穿戴单兵系统。","st":"部分实现","y0":1959,"y1":1905,"w":-54,"bad":true},
+    {"i":41,"t":"《索拉里斯星》","a":"斯坦尼斯瓦夫·莱姆","c":"波兰","ty":"长篇小说","pre":"人类试图与一颗被胶质海洋覆盖、被视为单一智慧体的行星「沟通」，但对方的理性完全超出人类理解框架，一切解释理论最终失效","st":"未实现","y0":1961,"y1":1995,"w":34,"bad":false},
+    {"i":42,"t":"Solaris","a":"Stanisław Lem","c":"波兰","ty":"小说","pre":"人类长期进行行星科学考察，并尝试理解陌生天体环境和潜在外星生命","st":"部分实现","y0":1961,"y1":1970,"w":9,"bad":false},
+    {"i":43,"t":"A Fall of Moondust","a":"Arthur C. Clarke","c":"英国","ty":"小说","pre":"月球旅游、月面交通与载人月球设施","st":"部分实现","y0":1961,"y1":1969,"w":8,"bad":false},
+    {"i":44,"t":"《太阳帆船》","a":"阿瑟·克拉克","c":"英国","ty":"短篇小说","pre":"以太阳辐射压（光子动量）为唯一动力的太阳帆船竞速；帆面需逐秒微调，须有微型绞盘与极小型强算力装置抑制帆面共振","st":"已实现","y0":1964,"y1":2010,"w":46,"bad":false},
+    {"i":45,"t":"The Moon Is a Harsh Mistress","a":"Robert A. Heinlein","c":"美国","ty":"小说","pre":"月球长期有人居住、月球殖民地与地球之间运输","st":"部分实现","y0":1966,"y1":2000,"w":34,"bad":false},
+    {"i":46,"t":"《严厉的月亮》(The Moon Is a Harsh Mistress)","a":"罗伯特·海因莱因（Robert A. Heinlein）","c":"美国","ty":"长篇小说","pre":"月球表面已存在自给自足的人类殖民城市，靠月面资源和地下农场生存，整套基础设施由一台具自我意识的大型计算机负责管理。","st":"部分实现","y0":1966,"y1":1969,"w":3,"bad":false},
+    {"i":47,"t":"《奇妙航程》(Fantastic Voyage)","a":"艾萨克·阿西莫夫（Isaac Asimov）","c":"美国","ty":"长篇小说（据同名电影剧本改写的小说化作品）","pre":"把载人潜艇与乘员一起缩到微观尺度，注入病人血管，顺血流进入脑部，用激光完成血栓手术。","st":"部分实现","y0":1966,"y1":1905,"w":-61,"bad":true},
+    {"i":48,"t":"2001中的空间站/人工重力","a":"Arthur C. Clarke","c":"英国","ty":"小说设定","pre":"大型轨道空间设施和通过旋转产生人工重力的太空居住设想","st":"部分实现","y0":1968,"y1":1970,"w":2,"bad":false},
+    {"i":49,"t":"2001: A Space Odyssey","a":"Arthur C. Clarke","c":"英国","ty":"小说","pre":"商业化地月航班、月球基地、深空载人飞行、长期太空任务和HAL式人工智能","st":"部分实现","y0":1968,"y1":1969,"w":1,"bad":false},
+    {"i":50,"t":"《终端人》(The Terminal Man)","a":"迈克尔·克莱顿（Michael Crichton）","c":"美国","ty":"长篇小说","pre":"为压制癫痫发作与暴力行为，在病人脑内植入数十枚电极，由体内微型计算机侦测发作前兆并放电刺激，即所谓「脑起搏器」。","st":"部分实现","y0":1972,"y1":1997,"w":25,"bad":false},
+    {"i":51,"t":"Rendezvous with Rama","a":"Arthur C. Clarke","c":"英国","ty":"小说","pre":"Spaceguard监测小行星威胁；人类深空探测器接近巨大天体","st":"部分实现","y0":1973,"y1":1990,"w":17,"bad":false},
+    {"i":52,"t":"The Dispossessed","a":"Ursula K. Le Guin","c":"美国","ty":"小说","pre":"人类在不同天体之间形成长期社会与太空社区","st":"部分实现","y0":1974,"y1":1970,"w":-4,"bad":true},
+    {"i":53,"t":"《冲击波骑士》","a":"约翰·布伦纳","c":"英国","ty":"长篇小说","pre":"在一个由全国性计算机数据网统治的 21 世纪美国，主人公释放一种能在网络中**自我传播、并自动规避监控**的数据收集程序——「蠕虫」(worm)","st":"已实现","y0":1975,"y1":1978,"w":3,"bad":false},
+    {"i":54,"t":"《巴西来的男孩》(The Boys from Brazil)","a":"艾拉·莱文（Ira Levin）","c":"美国","ty":"长篇小说","pre":"用取自阿道夫·希特勒身体的细胞克隆出一批基因完全相同的男孩，分散到不同国家、按同样的家庭环境抚养，企图复制出第二个希特勒。","st":"部分实现","y0":1976,"y1":1996,"w":20,"bad":false},
+    {"i":55,"t":"Gateway","a":"Frederik Pohl","c":"美国","ty":"小说","pre":"小行星上的人类空间站；利用外星飞船进行深空旅行","st":"部分实现","y0":1977,"y1":2000,"w":23,"bad":false},
+    {"i":56,"t":"《小灵通漫游未来》","a":"叶永烈","c":"中国","ty":"中篇／长篇儿童小说","pre":"可视电话、电视手表、气垫船、家用机器人等未来日常","st":"部分实现","y0":1978,"y1":2010,"w":32,"bad":false},
+    {"i":57,"t":"《银河系漫游指南》(The Hitchhiker's Guide to the Galaxy)","a":"道格拉斯·亚当斯（Douglas Adams）","c":"英国","ty":"长篇小说","pre":"一本可随身携带的电子书，收录全银河系的知识，条目按字母排列、用屏幕查阅，还能跨星际接收更新，取代了纸本百科全书。","st":"部分实现","y0":1979,"y1":2001,"w":22,"bad":false},
+    {"i":58,"t":"《天堂的喷泉》","a":"阿瑟·克拉克","c":"英国","ty":"长篇小说","pre":"在赤道建造“轨道塔”即太空电梯，自地面直连 36,000 公里地球同步轨道；缆绳材料为连续准一维金刚石晶体“hyperfilament”","st":"未实现","y0":1979,"y1":null,"w":0,"bad":false},
+    {"i":59,"t":"《真名实姓》","a":"弗诺·文奇","c":"美国","ty":"中篇小说 ／ 会议论文","pre":"小说——让人以「化身」进入全感官虚拟世界（\"Other Plane\"）的完整设定，黑客须隐瞒真实身份，因掌握他人「真名」即可对其施加胁迫；论文——提出「技术奇点」：一旦机器智能超越人类，世界将超出人类理解范围","st":"未实现","y0":1981,"y1":2003,"w":22,"bad":false},
+    {"i":60,"t":"《燃烧的铬》1982","a":"威廉·吉布森","c":"美国","ty":"短篇小说 ／ 长篇小说","pre":"由计算机网络构成、人可「接入」(jacking in) 的共享虚拟空间——\"cyberspace\"，是数据的图形化呈现，而非实体场所","st":"已实现","y0":1982,"y1":1989,"w":7,"bad":false},
+    {"i":61,"t":"《神经漫游者》(Neuromancer)","a":"威廉·吉布森（William Gibson）","c":"美国","ty":"长篇小说","pre":"「赛博空间」：把全球计算机网络中的数据呈现为一个可供意识进入的三维空间，黑客通过植入脑内的神经接口「接入」其中，窃取和操纵数据。","st":"部分实现","y0":1984,"y1":1989,"w":5,"bad":false},
+    {"i":62,"t":"《安德的游戏》(Ender's Game)","a":"奥森·斯科特·卡德（Orson Scott Card）","c":"美国","ty":"长篇小说","pre":"指挥官不在战场，而是远在后方通过实时通信链路遥控指挥舰队作战，本人甚至以为自己在玩模拟游戏——远程遥控式战争。","st":"部分实现","y0":1985,"y1":2001,"w":16,"bad":false},
+    {"i":63,"t":"The Songs of Distant Earth","a":"Arthur C. Clarke（英国）","c":"英国","ty":"小说","pre":"星际殖民、长期星际航行、人类跨恒星迁移","st":"未实现","y0":1986,"y1":null,"w":0,"bad":false},
+    {"i":64,"t":"《差分机》(The Difference Engine)","a":"威廉·吉布森（William Gibson）、布鲁斯·斯特林（Bruce Sterling）","c":"美国","ty":"长篇小说","pre":"架空历史：假设查尔斯·巴贝奇在 19 世纪就成功造出机械式差分机与分析机，计算和信息处理提前一个世纪主导社会。","st":"部分实现","y0":1990,"y1":1991,"w":1,"bad":false},
+    {"i":65,"t":"《红火星》（火星三部曲之一，Red Mars）","a":"金·斯坦利·罗宾逊（Kim Stanley Robinson）","c":"美国","ty":"长篇小说","pre":"设想 2026 年人类派出百人科学家团队登陆火星，用撒播地衣、架设轨道反射镜、挖掘超深井等手段，花上百年把火星改造为宜居星球。","st":"部分实现","y0":1992,"y1":2023,"w":31,"bad":false},
+    {"i":66,"t":"《雪崩》","a":"尼尔·斯蒂芬森","c":"美国","ty":"长篇小说","pre":"一个持久在线、以「化身」(avatar) 进入的三维虚拟世界，被设定为互联网的 VR 继任者——\"metaverse\"（元宇宙）","st":"部分实现","y0":1992,"y1":2014,"w":22,"bad":false},
+    {"i":67,"t":"《钻石年代》（The Diamond Age）","a":"尼尔·斯蒂芬森（Neal Stephenson）","c":"美国","ty":"长篇小说","pre":"设想 22 世纪纳米技术渗入一切：城市拥有由微型机械构成的『免疫系统』，公共『物质编译器』从地下『饲料』管网取分子，按需把原料组装成食物、衣物与器物。","st":"部分实现","y0":1995,"y1":2016,"w":21,"bad":false},
+    {"i":68,"t":"《密码宝典》（Cryptonomicon）","a":"尼尔·斯蒂芬森（Neal Stephenson）","c":"美国","ty":"长篇小说","pre":"设想用密码学在网络上建立匿名电子货币与地下数据避风港，让个人不依赖政府与银行也能完成支付、存储与加密通信。","st":"部分实现","y0":1999,"y1":2009,"w":10,"bad":false},
+    {"i":69,"t":"流浪地球","a":"刘慈欣（中国）","c":"中国","ty":"中篇小说","pre":"使用巨型推进系统改变地球轨道，使地球离开太阳系","st":"未实现","y0":2000,"y1":null,"w":0,"bad":false},
+    {"i":70,"t":"《副本》（Altered Carbon）","a":"理查德·摩根（Richard K. Morgan）","c":"英国","ty":"长篇小说","pre":"设想人的意识被实时备份在脊柱基底部的『皮质堆栈』中，身体死亡后可以把意识下载进新身体（sleeve），由此形成可以不断『换体』的准永生社会。","st":"部分实现","y0":2002,"y1":2024,"w":22,"bad":false},
+    {"i":71,"t":"《朝闻道》","a":"刘慈欣","c":"中国","ty":"短篇小说","pre":"设想人类建造环绕地球一周的巨型粒子加速器『爱因斯坦赤道』，用它可以建立宇宙大统一模型，并把这种超高能实验视为可能毁灭宇宙的危险操作。","st":"部分实现","y0":2002,"y1":2008,"w":6,"bad":false},
+    {"i":72,"t":"《羚羊与秧鸡》（Oryx and Crake，器官猪线索）","a":"玛格丽特·阿特伍德（Margaret Atwood）","c":"加拿大","ty":"长篇小说","pre":"设想把人体移植所需的器官外包给基因改造动物——小说里专门培育『器官猪』（pigoons），用动物身体为人类生长可移植的器官。","st":"部分实现","y0":2003,"y1":2022,"w":19,"bad":false},
+    {"i":73,"t":"《羚羊与秧鸡》（Oryx and Crake，基因编辑线索）","a":"玛格丽特·阿特伍德（Margaret Atwood）","c":"加拿大","ty":"长篇小说","pre":"设想生物公司垄断基因工程，制造器官猪、无头鸡等改造生物，并最终造出被设计得『和平无害』的新人类物种『秧鸡人』。","st":"部分实现","y0":2003,"y1":2020,"w":17,"bad":false},
+    {"i":74,"t":"《三体》（第一部，智子量子通信线索）","a":"刘慈欣","c":"中国","ty":"长篇小说","pre":"设想三体人把质子二维展开并蚀刻电路，改造成名为『智子』的超级计算机，用它干扰人类高能加速器、锁死基础科学，并借量子纠缠实现任意距离的瞬时通信。","st":"部分实现","y0":2006,"y1":2016,"w":10,"bad":false},
+    {"i":75,"t":"三体","a":"刘慈欣","c":"中国","ty":"小说","pre":"深空探测、太阳系外文明、光帆/微型探测器等","st":"部分实现","y0":2008,"y1":1990,"w":-18,"bad":true},
+    {"i":76,"t":"《三体Ⅲ·死神永生》（引力波广播线索）","a":"刘慈欣","c":"中国","ty":"长篇小说","pre":"设想把文明坐标通过『引力波宇宙广播』向全宇宙播报，以此作为同归于尽式的终极威慑手段。","st":"部分实现","y0":2010,"y1":2015,"w":5,"bad":false},
+    {"i":77,"t":"《火星救援》（The Martian）","a":"安迪·威尔（Andy Weir）","c":"美国","ty":"长篇小说","pre":"设想宇航员被困火星，靠加氢制水、在栖息舱里种土豆、改装火星车，用现成设备就地取材，撑到救援到来。","st":"部分实现","y0":2011,"y1":2021,"w":10,"bad":false},
+    {"i":78,"t":"Artemis","a":"Andy Weir","c":"美国","ty":"小说","pre":"月球城市、月面工业、商业运输和月球经济","st":"部分实现","y0":2017,"y1":2020,"w":3,"bad":false},
+    {"i":79,"t":"《未来部》（The Ministry for the Future）","a":"金·斯坦利·罗宾逊（Kim Stanley Robinson）","c":"美国","ty":"长篇小说","pre":"设想在《气候变化框架公约》下设立代表未来世代利益的『未来部』，用碳定价、碳币与大规模地球工程把全球升温压下来。","st":"部分实现","y0":2020,"y1":2021,"w":1,"bad":false},
+    {"i":80,"t":"Project Hail Mary","a":"Andy Weir（美国）","c":"美国","ty":"小说","pre":"深空载人飞行、长期自主飞船、跨恒星任务、先进能源与外星接触","st":"未实现","y0":2021,"y1":null,"w":0,"bad":false}
+  ];
+
+  /* 13 部代表名篇（对应 3D 光学数据宝石雕塑） */
+  var CIRCLES = [
+    {"n":1,"roman":"I","sigil":"helix","caseIdx":22,"t":"美丽新世界","full":"《美丽新世界》","a":"奥尔德斯·赫胥黎","y0":1932,"y1":1960,"w":28,"st":"已实现","note":"生物医学与现代生育伦理的提前凝视"},
+    {"n":2,"roman":"II","sigil":"thruster","caseIdx":69,"t":"流浪地球","full":"流浪地球","a":"刘慈欣（中国）","y0":2000,"y1":null,"w":0,"st":"未实现","note":"将整颗行星作为方舟的终极工程诗篇"},
+    {"n":3,"roman":"III","sigil":"moon-orbit","caseIdx":11,"t":"月球上的第一批人","full":"月球上的第一批人","a":"H. G. Wells（英国）","y0":1901,"y1":1969,"w":68,"st":"已实现","note":"68 年后阿波罗 11 号将幻想化作足印"},
+    {"n":4,"roman":"IV","sigil":"cannon-arc","caseIdx":0,"t":"从地球到月球","full":"从地球到月球","a":"Jules Verne","y0":1865,"y1":1968,"w":103,"st":"部分实现","note":"整个长夜的第一道星光，跨越整整一世纪"},
+    {"n":5,"roman":"V","sigil":"mars-pulse","caseIdx":19,"t":"阿爱里塔","full":"《阿爱里塔》","a":"阿列克谢·托尔斯泰","y0":1923,"y1":2008,"w":85,"st":"部分实现","note":"脉冲推进与时间膨胀的早期红色火星梦"},
+    {"n":6,"roman":"VI","sigil":"mars-flyby","caseIdx":38,"t":"从地球到火星","full":"《从地球到火星》","a":"郑文光","y0":1954,"y1":2021,"w":67,"st":"已实现","note":"67 年后天问一号为少年时代的火星梦落款"},
+    {"n":7,"roman":"VII","sigil":"automaton","caseIdx":2,"t":"乌有乡","full":"《乌有乡》","a":"塞缪尔·巴特勒","y0":1872,"y1":2017,"w":145,"st":"部分实现","note":"全库最长等待：145 年前的机器进化预言"},
+    {"n":8,"roman":"VIII","sigil":"rocket-ring","caseIdx":12,"t":"在地球之外","full":"《在地球之外》","a":"康斯坦丁·齐奥尔科夫斯基","y0":1903,"y1":1957,"w":54,"st":"已实现","note":"多级液体火箭与旋转空间站的航天圣经"},
+    {"n":9,"roman":"IX","sigil":"red-dune","caseIdx":32,"t":"火星纪事","full":"《火星纪事》","a":"雷·布拉德伯里","y0":1950,"y1":null,"w":0,"st":"未实现","note":"最具诗意的火星殖民寓言，至今仍在账上"},
+    {"n":10,"roman":"X","sigil":"synth-eye","caseIdx":18,"t":"R.U.R.","full":"《R.U.R.》","a":"卡雷尔·恰佩克","y0":1920,"y1":1961,"w":41,"st":"已实现","note":"为世界铸造了 Robot 一词的舞台预言"},
+    {"n":11,"roman":"XI","sigil":"credit-grid","caseIdx":4,"t":"回顾：2000—1887","full":"《回顾：2000—1887》","a":"爱德华·贝拉米","y0":1888,"y1":1950,"w":62,"st":"已实现","note":"19 世纪末就写出了信用卡的无现金图景"},
+    {"n":12,"roman":"XII","sigil":"clarke-orbit","caseIdx":25,"t":"通信卫星","full":"通信卫星","a":"Arthur C. Clarke","y0":1945,"y1":1960,"w":15,"st":"高度实现","note":"三颗同步卫星覆盖全球，仅等 15 年即成真"},
+    {"n":13,"roman":"XIII","sigil":"prism","caseIdx":7,"t":"隐身人","full":"《隐身人》","a":"H. G. 威尔斯","y0":1897,"y1":2006,"w":109,"st":"部分实现","note":"109 年后光学超材料首次让折射隐身成为现实"}
+  ];
+
+  /* 原稿 N = 105 来源地统计 + 经纬度坐标（用于 3D 地球仪锚点） */
+  var STATS = {
+    total: 105,
+    nations: [
+      { n: '美国', c: 44, p: 41.9, lat: 39.8, lon: -98.5 },
+      { n: '英国', c: 27, p: 25.7, lat: 54.0, lon: -2.0 },
+      { n: '苏联', c: 9,  p: 8.6,  lat: 55.7, lon: 49.1 },
+      { n: '俄国', c: 8,  p: 7.6,  lat: 59.9, lon: 30.3 },
+      { n: '中国', c: 7,  p: 6.7,  lat: 35.0, lon: 104.0 },
+      { n: '加拿大', c: 3, p: 2.9, lat: 56.1, lon: -106.3 },
+      { n: '法国', c: 3,  p: 2.9,  lat: 46.2, lon: 2.2 },
+      { n: '波兰', c: 2,  p: 1.9,  lat: 51.9, lon: 19.1 },
+      { n: '德国', c: 1,  p: 0.9,  lat: 51.1, lon: 10.4 },
+      { n: '捷克斯洛伐克', c: 1, p: 0.9, lat: 49.8, lon: 15.5 }
+    ],
+    continents: [
+      { n: '欧洲', p: 50 },
+      { n: '北美洲', p: 45 },
+      { n: '亚洲', p: 5 }
+    ]
+  };
+
+  /* 6 大人类梦想主题星云（确定性归类，全部基于 81 条原始文案） */
+  var THEME_DEFS = [
+    { id: 'space',   name: '地月与深空远航', en: 'DEEP SPACE & ORBIT',     color: '#e8c682', desc: '月球、火星、多级火箭、旋转空间站与跨恒星方舟' },
+    { id: 'cyber',   name: '赛博与信息网络', en: 'CYBERSPACE & NETWORK',   color: '#8cc4ff', desc: '超文本、卫星通信、电子百科、赛博空间与元宇宙' },
+    { id: 'ai',      name: '机器与意识觉醒', en: 'AUTOMATON & AI',         color: '#b4a7ff', desc: '机器人三定律、自动演化、超级算力与技术奇点' },
+    { id: 'bio',     name: '生命与身体重塑', en: 'BIO-ENGINEERING',        color: '#7cd9c2', desc: '基因克隆、器官猪、脑起搏器、意识备份与换体' },
+    { id: 'society', name: '未来社会与秩序', en: 'CIVIC & FUTURE ORDER',   color: '#f2b880', desc: '无现金信用、透明监控、全面自动化与全球气候治理' },
+    { id: 'physics', name: '物理边疆与未知', en: 'FRONTIER PHYSICS',       color: '#d48d7e', desc: '时间维度、光学隐身、引力波广播、核能与异星智慧' }
+  ];
+
+  function classifyTheme(c) {
+    var s = (c.t + ' ' + c.pre).toLowerCase();
+    if (/器官|克隆|避孕|兽人|脑内|癫痫|脊柱|皮质堆栈|血管|史前生物|基因/.test(s)) return 'bio';
+    if (/信用|credit|监控|电幕|玻璃墙|自动钢琴|未来部|碳币|心理史学|统计力学|密码学|电子货币|航空客运|直升机/.test(s)) return 'society';
+    if (/memex|赛博|cyberspace|metaverse|元宇宙|蠕虫|电子书|可视电话|电视墙|通信卫星|中继|无线电波|电视电话|差分机|scientifiction|远程遥控/.test(s)) return 'cyber';
+    if (/机器人|r\.u\.r|机器之书|机器造人|超级计算机|multivac|技术奇点|智子|动力装甲|纳米技术/.test(s)) return 'ai';
+    if (/时间机器|第四维|隐身|折射|热射线|atomic|核战争|引力波|粒子加速器|索拉里斯|solaris|异星/.test(s)) return 'physics';
+    return 'space';
+  }
+
+  /* 现实时间锋面里程碑（用于 Act 2 时间推进尺实时播报） */
+  var MILESTONES = [
+    { y: 1865, title: '第一道星光落笔', desc: '儒勒·凡尔纳写下《从地球到月球》，开启跨越 160 年的预想长夜。' },
+    { y: 1903, title: '莱特兄弟升空', desc: '航空客运从幻想步入现实，齐奥尔科夫斯基同年发表火箭方程构想。' },
+    { y: 1945, title: '原子时代与克拉克轨道', desc: '核能成真；阿瑟·克拉克与万尼瓦尔·布什同年勾勒出卫星通信与超文本蓝图。' },
+    { y: 1957, title: '斯普特尼克一号入轨', desc: '人类首次突破大气层，多级液体火箭构想在 54 年后照进现实。' },
+    { y: 1969, title: '阿波罗 11 号登月', desc: '人类足印踏上月面——凡尔纳、威尔斯、海因莱因的月球梦在此刻集中点亮。' },
+    { y: 1989, title: '万维网诞生', desc: 'Memex 联想路径与赛博空间（Cyberspace）从纸页跃入全球屏幕。' },
+    { y: 2006, title: '超材料与智能浪潮', desc: '光学隐身斗篷、智能手机与现代机器人伦理讨论密集兑现。' },
+    { y: 2016, title: '引力波与量子通信', desc: 'LIGO 探测到引力波，墨子号升空，《三体》中的前沿物理意象接连落地。' },
+    { y: 2021, title: '天问落火与新纪元', desc: '郑文光 1954 年的中国火星梦终得回响；仍有 11 条宏大愿景高悬夜空。' },
+    { y: 2026, title: '观测当下 · 2026', desc: '81 条预想中已有 66 条实现或部分实现，平均每份渴望等待了 34 年。' }
+  ];
+
+  function normGenre(ty) {
+    if (!ty || !ty.trim()) return '未标体裁';
+    if (ty.indexOf('论文') !== -1) return '论文／跨载体';
+    if (ty.indexOf('剧本') !== -1) return '舞台剧本';
+    if (ty.indexOf('短篇集') !== -1 || ty.indexOf('小说集') !== -1) return '短篇集／小说集';
+    if (ty.indexOf('系列') !== -1) return '小说系列';
+    if (ty.indexOf('设定') !== -1) return '小说设定';
+    if (ty.indexOf('短篇') !== -1) return '短篇小说';
+    if (ty.indexOf('中篇') !== -1) return '中篇小说';
+    if (ty.indexOf('长篇') !== -1) return '长篇小说';
+    return '小说';
+  }
+
+  function normStatus(c) {
+    if (c.bad) return 'bad';
+    if (c.st === '已实现' || c.st === '高度实现') return 'done';
+    if (c.st === '部分实现') return 'part';
+    return 'none';
+  }
+
+  function computeDerived(cases) {
+    var done = 0, part = 0, none = 0, bad = 0;
+    var waitSum = 0, waitN = 0, maxWait = 0, y0min = 9999;
+    var themeBuckets = {};
+    THEME_DEFS.forEach(function (td) { themeBuckets[td.id] = []; });
+
+    cases.forEach(function (c) {
+      c._key = normStatus(c);
+      c._genre = normGenre(c.ty);
+      c._theme = classifyTheme(c);
+      themeBuckets[c._theme].push(c);
+
+      if (c.y0 && c.y0 < y0min) y0min = c.y0;
+      if (c._key === 'bad') bad++;
+      else if (c._key === 'done') done++;
+      else if (c._key === 'part') part++;
+      else none++;
+
+      if (!c.bad && c.y1 !== null && c.w > 0) {
+        waitSum += c.w;
+        waitN++;
+        if (c.w > maxWait) maxWait = c.w;
+      }
+    });
+
+    var themes = THEME_DEFS.map(function (td) {
+      var items = themeBuckets[td.id];
+      var dCnt = items.filter(function (c) { return c._key === 'done' || c._key === 'part'; }).length;
+      var wSum = 0, wN = 0;
+      items.forEach(function (c) { if (!c.bad && c.y1 !== null && c.w > 0) { wSum += c.w; wN++; } });
+      return {
+        id: td.id,
+        name: td.name,
+        en: td.en,
+        color: td.color,
+        desc: td.desc,
+        count: items.length,
+        realized: dCnt,
+        rate: items.length ? Math.round((dCnt / items.length) * 100) : 0,
+        avgWait: wN ? Math.round(wSum / wN) : 0,
+        items: items
+      };
+    });
+
+    var waitRanges = [
+      { id: 'w0', label: '0–10 年',   filter: function (c) { return !c.bad && c.y1 !== null && c.w >= 0 && c.w <= 10; } },
+      { id: 'w1', label: '11–25 年',  filter: function (c) { return !c.bad && c.y1 !== null && c.w >= 11 && c.w <= 25; } },
+      { id: 'w2', label: '26–50 年',  filter: function (c) { return !c.bad && c.y1 !== null && c.w >= 26 && c.w <= 50; } },
+      { id: 'w3', label: '51–100 年', filter: function (c) { return !c.bad && c.y1 !== null && c.w >= 51 && c.w <= 100; } },
+      { id: 'w4', label: '100 年以上',filter: function (c) { return !c.bad && c.y1 !== null && c.w > 100; } },
+      { id: 'wn', label: '尚未兑现',  filter: function (c) { return !c.bad && c.y1 === null; } },
+      { id: 'wb', label: '年份待核',  filter: function (c) { return c.bad; } }
+    ];
+    var waitBins = waitRanges.map(function (r) {
+      var list = cases.filter(r.filter);
+      return { id: r.id, label: r.label, count: list.length, items: list };
+    });
+
+    var eraDefs = [
+      { id: 'e0', label: '1865–1899', y0: 1865, y1: 1899 },
+      { id: 'e1', label: '1900–1929', y0: 1900, y1: 1929 },
+      { id: 'e2', label: '1930–1959', y0: 1930, y1: 1959 },
+      { id: 'e3', label: '1960–1979', y0: 1960, y1: 1979 },
+      { id: 'e4', label: '1980–1999', y0: 1980, y1: 1999 },
+      { id: 'e5', label: '2000–2026', y0: 2000, y1: 2026 }
+    ];
+    var yearBins = eraDefs.map(function (e) {
+      var list = cases.filter(function (c) { return c.y0 >= e.y0 && c.y0 <= e.y1; });
+      return {
+        id: e.id,
+        label: e.label,
+        total: list.length,
+        done: list.filter(function (c) { return c._key === 'done'; }).length,
+        part: list.filter(function (c) { return c._key === 'part'; }).length,
+        none: list.filter(function (c) { return c._key === 'none'; }).length,
+        bad:  list.filter(function (c) { return c._key === 'bad';  }).length,
+        items: list
+      };
+    });
+
+    var genreMap = {};
+    cases.forEach(function (c) {
+      if (!genreMap[c._genre]) genreMap[c._genre] = [];
+      genreMap[c._genre].push(c);
+    });
+    var types = Object.keys(genreMap).map(function (k) {
+      return { label: k, count: genreMap[k].length, items: genreMap[k] };
+    }).sort(function (a, b) { return b.count - a.count; });
+
+    return {
+      sum: {
+        total: cases.length,
+        valid: cases.length - bad,
+        done: done,
+        part: part,
+        none: none,
+        bad: bad,
+        y0min: y0min,
+        maxWait: maxWait,
+        avgWait: Math.round(waitSum / (waitN || 1))
+      },
+      themes: themes,
+      waitBins: waitBins,
+      yearBins: yearBins,
+      types: types
+    };
+  }
+
+  var derived = computeDerived(CASES);
+
+  var AXIS = {
+    TKS: [[1865, 161.4], [1900, 430.9], [1950, 728.9], [2000, 939.1], [2026, 1046.3]],
+    GX0: 113.3,
+    GX1: 1170.3,
+    ANG: 26
+  };
+
+  global.DATA = {
+    cases: CASES,
+    circles: CIRCLES,
+    stats: STATS,
+    themes: derived.themes,
+    milestones: MILESTONES,
+    sum: derived.sum,
+    waitBins: derived.waitBins,
+    yearBins: derived.yearBins,
+    types: derived.types,
+    axis: AXIS,
+    normStatus: normStatus
+  };
+})(window);
+/* ===== audio-synth.js ===== */
+/* ==========================================================================
+   《许愿者的长夜》v2.0 电影级深空声场与触觉微音效引擎
+   D 小调管风琴基底 · 机械天文表滴答 · 兑现点燃和弦 · 视角变形低频涌动
+   ========================================================================== */
+(function (global) {
+  'use strict';
+
+  var ctx = null;
+  var masterGain = null;
+  var droneNodes = [];
+  var enabled = false;
+  var lastHoverAt = 0;
+  var lastTickAt = 0;
+
+  var SCALE = [293.66, 329.63, 349.23, 440.00, 523.25, 587.33, 659.25, 880.00];
+
+  function ensureContext() {
+    if (ctx) return ctx;
+    var AC = global.AudioContext || global.webkitAudioContext;
+    if (!AC) return null;
+    ctx = new AC();
+    masterGain = ctx.createGain();
+    masterGain.gain.value = 0.0001;
+    masterGain.connect(ctx.destination);
+    startDrone();
+    return ctx;
+  }
+
+  function startDrone() {
+    if (!ctx || droneNodes.length) return;
+    /* 温暖深空管风琴和声（D2 + A2 + D3 + F3 极轻呼吸感） */
+    var freqs = [73.42, 110.0, 146.83, 147.2, 220.0];
+    var filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 240;
+    filter.Q.value = 1.4;
+
+    /* 慢速呼吸 LFO */
+    var lfo = ctx.createOscillator();
+    var lfoGain = ctx.createGain();
+    lfo.frequency.value = 0.08;
+    lfoGain.gain.value = 70;
+    lfo.connect(lfoGain);
+    lfoGain.connect(filter.frequency);
+    lfo.start();
+    droneNodes.push(lfo);
+
+    var droneGain = ctx.createGain();
+    droneGain.gain.value = 0.14;
+    filter.connect(droneGain);
+    droneGain.connect(masterGain);
+
+    freqs.forEach(function (f, idx) {
+      var osc = ctx.createOscillator();
+      osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+      osc.frequency.value = f;
+      var g = ctx.createGain();
+      g.gain.value = idx < 2 ? 0.30 : 0.14;
+      osc.connect(g);
+      g.connect(filter);
+      osc.start();
+      droneNodes.push(osc);
+    });
+  }
+
+  function setEnabled(on) {
+    enabled = !!on;
+    if (enabled) {
+      var ac = ensureContext();
+      if (!ac) { enabled = false; return false; }
+      if (ac.state === 'suspended') ac.resume();
+      var now = ac.currentTime;
+      masterGain.gain.cancelScheduledValues(now);
+      masterGain.gain.setTargetAtTime(0.42, now, 0.45);
+      playChime(440, 0.12, 1.2);
+      setTimeout(function () { if (enabled) playChime(659.25, 0.08, 1.3); }, 90);
+    } else if (ctx && masterGain) {
+      var t = ctx.currentTime;
+      masterGain.gain.cancelScheduledValues(t);
+      masterGain.gain.setTargetAtTime(0.0001, t, 0.25);
+    }
+    return enabled;
+  }
+
+  function toggle() { return setEnabled(!enabled); }
+
+  function playChime(freq, vol, dur) {
+    if (!enabled || !ctx || !masterGain) return;
+    var now = ctx.currentTime;
+    var osc = ctx.createOscillator();
+    var over = ctx.createOscillator();
+    var g = ctx.createGain();
+    var overG = ctx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    over.type = 'sine';
+    over.frequency.setValueAtTime(freq * 2.002, now);
+    overG.gain.value = 0.16;
+
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(vol || 0.07, now + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + (dur || 0.75));
+
+    osc.connect(g);
+    over.connect(overG);
+    overG.connect(g);
+    g.connect(masterGain);
+
+    osc.start(now);
+    over.start(now);
+    osc.stop(now + (dur || 0.75) + 0.05);
+    over.stop(now + (dur || 0.75) + 0.05);
+  }
+
+  /* 机械天文表指针滴答声（拖动时间尺时） */
+  function tickChrono() {
+    if (!enabled || !ctx || !masterGain) return;
+    var t = performance.now();
+    if (t - lastTickAt < 45) return;
+    lastTickAt = t;
+    var now = ctx.currentTime;
+    var osc = ctx.createOscillator();
+    var g = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(1680, now);
+    osc.frequency.exponentialRampToValueAtTime(420, now + 0.025);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(0.045, now + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
+    osc.connect(g);
+    g.connect(masterGain);
+    osc.start(now);
+    osc.stop(now + 0.04);
+  }
+
+  /* 视角变形时的深空低频涌动 */
+  function morphSwell() {
+    if (!enabled || !ctx || !masterGain) return;
+    var now = ctx.currentTime;
+    var osc = ctx.createOscillator();
+    var g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(92, now);
+    osc.frequency.exponentialRampToValueAtTime(146.83, now + 0.55);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(0.11, now + 0.18);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.75);
+    osc.connect(g);
+    g.connect(masterGain);
+    osc.start(now);
+    osc.stop(now + 0.8);
+  }
+
+  /* 预想在时间推进中被点燃兑现时的金色泛音 */
+  function igniteStar(idx) {
+    if (!enabled) return;
+    var note = SCALE[(Math.abs(idx | 0) + 3) % SCALE.length];
+    playChime(note * 1.5, 0.048, 0.85);
+  }
+
+  function pingStar(index) {
+    if (!enabled) return;
+    var t = performance.now();
+    if (t - lastHoverAt < 85) return;
+    lastHoverAt = t;
+    var note = SCALE[Math.abs(index | 0) % SCALE.length];
+    playChime(note, 0.05, 0.62);
+  }
+
+  function pingSelect(idx) {
+    if (!enabled) return;
+    var base = SCALE[Math.abs(idx | 0) % 4] * 1.5;
+    playChime(base, 0.085, 0.95);
+    setTimeout(function () {
+      if (enabled) playChime(base * 1.5, 0.05, 1.05);
+    }, 65);
+  }
+
+  function dispose() {
+    enabled = false;
+    droneNodes.forEach(function (n) { try { n.stop(); } catch (e) {} });
+    droneNodes = [];
+    if (ctx) {
+      try { ctx.close(); } catch (e) {}
+      ctx = null;
+      masterGain = null;
+    }
+  }
+
+  global.WishersAudio = {
+    toggle: toggle,
+    setEnabled: setEnabled,
+    isEnabled: function () { return enabled; },
+    pingStar: pingStar,
+    pingSelect: pingSelect,
+    tickChrono: tickChrono,
+    morphSwell: morphSwell,
+    igniteStar: igniteStar,
+    dispose: dispose
+  };
+})(window);
+
+/* ===== cosmos-webgl.js ===== */
+/* ==========================================================================
+   《许愿者的长夜》v2.0 WebGL GLSL 深空星云与引力视界渲染引擎
+   随章节/观测视图平滑变换星云焦点与吸积盘亮度 · 自动降级 2D Canvas
+   ========================================================================== */
+(function (global) {
+  'use strict';
+
+  var VERT_SRC = [
+    'attribute vec2 a_pos;',
+    'void main() {',
+    '  gl_Position = vec4(a_pos, 0.0, 1.0);',
+    '}'
+  ].join('\n');
+
+  var FRAG_SRC = [
+    'precision highp float;',
+    'uniform vec2 u_res;',
+    'uniform float u_time;',
+    'uniform vec2 u_mouse;',
+    'uniform float u_intensity;',
+    '',
+    'float hash21(vec2 p) {',
+    '  p = fract(p * vec2(234.34, 435.345));',
+    '  p += dot(p, p + 34.23);',
+    '  return fract(p.x * p.y);',
+    '}',
+    '',
+    'float noise(vec2 p) {',
+    '  vec2 i = floor(p);',
+    '  vec2 f = fract(p);',
+    '  vec2 u = f * f * (3.0 - 2.0 * f);',
+    '  return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x),',
+    '             mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x), u.y);',
+    '}',
+    '',
+    'float fbm(vec2 p) {',
+    '  float v = 0.0; float a = 0.5;',
+    '  mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);',
+    '  for (int i = 0; i < 4; i++) {',
+    '    v += a * noise(p);',
+    '    p = rot * p * 2.03 + vec2(1.7, 9.2);',
+    '    a *= 0.5;',
+    '  }',
+    '  return v;',
+    '}',
+    '',
+    'float starLayer(vec2 uv, float scale, float density, float t) {',
+    '  vec2 gv = fract(uv * scale) - 0.5;',
+    '  vec2 id = floor(uv * scale);',
+    '  float rnd = hash21(id);',
+    '  if (rnd < density) return 0.0;',
+    '  vec2 offs = vec2(hash21(id + 11.3), hash21(id + 47.9)) - 0.5;',
+    '  float dist = length(gv - offs * 0.72);',
+    '  float tw = 0.68 + 0.32 * sin(t * (1.1 + rnd * 2.2) + rnd * 62.83);',
+    '  return (smoothstep(0.052, 0.0, dist) + exp(-dist * 19.0) * 0.22) * tw * smoothstep(density, 1.0, rnd);',
+    '}',
+    '',
+    'void main() {',
+    '  vec2 uv = gl_FragCoord.xy / u_res;',
+    '  vec2 p = (gl_FragCoord.xy - 0.5 * u_res) / min(u_res.x, u_res.y);',
+    '  vec2 m = (u_mouse - 0.5) * 0.14;',
+    '  float t = u_time * 0.04;',
+    '',
+    '  /* 深空午夜黑曜石基底 */',
+    '  vec3 col = mix(vec3(0.008, 0.013, 0.028), vec3(0.019, 0.032, 0.068), clamp(uv.y * 0.85 + 0.1, 0.0, 1.0));',
+    '',
+    '  /* 体积星云 */',
+    '  vec2 np = p * 1.4 + vec2(m.x * 0.55, m.y * 0.55);',
+    '  float n1 = fbm(np + vec2(t * 0.4, -t * 0.18));',
+    '  float n2 = fbm(np * 1.8 - vec2(t * 0.25, t * 0.35) + n1 * 0.65);',
+    '  float neb = smoothstep(0.34, 0.90, n2);',
+    '  col += vec3(0.045, 0.105, 0.23) * neb * 0.50;',
+    '',
+    '  /* 星际穿越引力视界光环（序幕强、深潜后退为克制远景） */',
+    '  vec2 gp = p - vec2(m.x * 0.4, 0.03 + m.y * 0.35);',
+    '  float r = length(gp * vec2(0.86, 1.16));',
+    '  float ring = exp(-pow((r - 0.45) * 7.2, 2.0)) * 0.36 * u_intensity;',
+    '  float disk = exp(-pow(gp.y * 15.0, 2.0)) * exp(-abs(gp.x) * 2.2) * 0.28 * u_intensity;',
+    '  float shimmer = 0.82 + 0.18 * fbm(gp * 4.5 + vec2(t * 1.3, 0.0));',
+    '  vec3 gold = vec3(0.91, 0.77, 0.51);',
+    '  vec3 ice  = vec3(0.55, 0.77, 1.00);',
+    '  col += gold * (ring + disk) * shimmer;',
+    '  col += ice * exp(-pow((r - 0.53) * 5.0, 2.0)) * 0.11 * u_intensity;',
+    '',
+    '  /* 三层视差星尘 */',
+    '  float s1 = starLayer(p + m * 0.22, 26.0, 0.940, u_time);',
+    '  float s2 = starLayer(p + m * 0.48 + 13.7, 48.0, 0.958, u_time * 1.1);',
+    '  float s3 = starLayer(p + m * 0.82 + 29.1, 80.0, 0.974, u_time * 0.8);',
+    '  col += mix(ice, vec3(1.0), 0.65) * s1 * 0.68;',
+    '  col += mix(gold, vec3(1.0), 0.60) * s2 * 0.48;',
+    '  col += vec3(0.75, 0.85, 1.0) * s3 * 0.38;',
+    '',
+    '  float grain = (hash21(gl_FragCoord.xy + fract(u_time) * 100.0) - 0.5) * 0.015;',
+    '  float vig = 1.0 - smoothstep(0.45, 1.38, length(p * vec2(0.84, 0.94)));',
+    '  col = (col + grain) * (0.64 + 0.36 * vig);',
+    '  gl_FragColor = vec4(max(col, 0.0), 1.0);',
+    '}'
+  ].join('\n');
+
+  function createCosmos(canvas) {
+    if (!canvas) return { setIntensity: function () {}, dispose: function () {} };
+
+    var rafId = 0;
+    var disposed = false;
+    var mouse = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
+    var intensity = 1.0;
+    var targetIntensity = 1.0;
+
+    function onMove(e) {
+      mouse.tx = e.clientX / Math.max(1, global.innerWidth);
+      mouse.ty = 1.0 - e.clientY / Math.max(1, global.innerHeight);
+    }
+    global.addEventListener('pointermove', onMove, { passive: true });
+
+    var gl = null;
+    try {
+      gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' }) ||
+           canvas.getContext('experimental-webgl', { alpha: false, antialias: false });
+    } catch (e) { gl = null; }
+
+    var resizeHandler;
+    if (gl) {
+      var compile = function (type, src) {
+        var sh = gl.createShader(type);
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) { gl.deleteShader(sh); return null; }
+        return sh;
+      };
+      var vs = compile(gl.VERTEX_SHADER, VERT_SRC);
+      var fs = compile(gl.FRAGMENT_SHADER, FRAG_SRC);
+      var prog = null;
+      if (vs && fs) {
+        prog = gl.createProgram();
+        gl.attachShader(prog, vs);
+        gl.attachShader(prog, fs);
+        gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) prog = null;
+      }
+
+      if (prog) {
+        gl.useProgram(prog);
+        var buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+        var loc = gl.getAttribLocation(prog, 'a_pos');
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+        var uRes = gl.getUniformLocation(prog, 'u_res');
+        var uTime = gl.getUniformLocation(prog, 'u_time');
+        var uMouse = gl.getUniformLocation(prog, 'u_mouse');
+        var uInt = gl.getUniformLocation(prog, 'u_intensity');
+
+        resizeHandler = function () {
+          var dpr = Math.min(global.devicePixelRatio || 1, 1.5);
+          canvas.width = Math.max(1, Math.floor(global.innerWidth * dpr));
+          canvas.height = Math.max(1, Math.floor(global.innerHeight * dpr));
+          gl.viewport(0, 0, canvas.width, canvas.height);
+        };
+        global.addEventListener('resize', resizeHandler);
+        resizeHandler();
+
+        var t0 = performance.now();
+        var loop = function (now) {
+          if (disposed) return;
+          mouse.x += (mouse.tx - mouse.x) * 0.04;
+          mouse.y += (mouse.ty - mouse.y) * 0.04;
+          intensity += (targetIntensity - intensity) * 0.04;
+          gl.uniform2f(uRes, canvas.width, canvas.height);
+          gl.uniform1f(uTime, (now - t0) * 0.001);
+          gl.uniform2f(uMouse, mouse.x, mouse.y);
+          gl.uniform1f(uInt, intensity);
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+          rafId = requestAnimationFrame(loop);
+        };
+        rafId = requestAnimationFrame(loop);
+
+        return {
+          setIntensity: function (v) { targetIntensity = v; },
+          dispose: function () {
+            disposed = true;
+            cancelAnimationFrame(rafId);
+            global.removeEventListener('pointermove', onMove);
+            global.removeEventListener('resize', resizeHandler);
+          }
+        };
+      }
+    }
+
+    /* 2D Canvas 降级 */
+    var ctx = canvas.getContext('2d');
+    var stars = [];
+    for (var i = 0; i < 150; i++) {
+      stars.push({ x: Math.random(), y: Math.random(), r: Math.random() * 1.2 + 0.3, a: Math.random() * 0.6 + 0.2, sp: Math.random() * 1.4 + 0.5, gold: Math.random() > 0.72 });
+    }
+    resizeHandler = function () {
+      var dpr = Math.min(global.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.max(1, Math.floor(global.innerWidth * dpr));
+      canvas.height = Math.max(1, Math.floor(global.innerHeight * dpr));
+    };
+    global.addEventListener('resize', resizeHandler);
+    resizeHandler();
+
+    var loop2D = function (now) {
+      if (disposed || !ctx) return;
+      var w = canvas.width, h = canvas.height;
+      var grd = ctx.createRadialGradient(w * 0.5, h * 0.4, 10, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
+      grd.addColorStop(0, '#0b152a');
+      grd.addColorStop(0.6, '#040812');
+      grd.addColorStop(1, '#020409');
+      ctx.fillStyle = grd;
+      ctx.fillRect(0, 0, w, h);
+      var t = now * 0.001;
+      for (var j = 0; j < stars.length; j++) {
+        var s = stars[j];
+        var alpha = s.a * (0.65 + 0.35 * Math.sin(t * s.sp + j));
+        ctx.fillStyle = s.gold ? 'rgba(232,198,130,' + alpha.toFixed(3) + ')' : 'rgba(180,214,255,' + alpha.toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      rafId = requestAnimationFrame(loop2D);
+    };
+    rafId = requestAnimationFrame(loop2D);
+
+    return {
+      setIntensity: function (v) { targetIntensity = v; },
+      dispose: function () {
+        disposed = true;
+        cancelAnimationFrame(rafId);
+        global.removeEventListener('pointermove', onMove);
+        global.removeEventListener('resize', resizeHandler);
+      }
+    };
+  }
+
+  global.WishersCosmos = { create: createCosmos };
+})(window);
+
+/* ===== gem-sculptures.js ===== */
+/* ==========================================================================
+   《许愿者的长夜》v2.0 3D 光学数据宝石与 13 座名篇天体雕塑渲染器
+   纯代码实时 3D 顶点投影 · 折射切面 · 零外部图片依赖
+   ========================================================================== */
+(function (global) {
+  'use strict';
+
+  var PALETTE = {
+    done: { main: '#e8c682', hi: '#fff4d6', dim: 'rgba(232,198,130,0.18)', edge: 'rgba(249,230,188,0.85)' },
+    part: { main: '#8cc4ff', hi: '#e6f3ff', dim: 'rgba(140,196,255,0.16)', edge: 'rgba(216,236,255,0.82)' },
+    none: { main: '#7c8da8', hi: '#c9d5e6', dim: 'rgba(124,141,168,0.14)', edge: 'rgba(180,196,220,0.72)' },
+    bad:  { main: '#d48d7e', hi: '#f6cdc4', dim: 'rgba(212,141,126,0.16)', edge: 'rgba(242,191,180,0.78)' }
+  };
+
+  /* 3D 旋转与透视投影工具 */
+  function rotXY(x, y, z, rx, ry) {
+    var cy = Math.cos(ry), sy = Math.sin(ry);
+    var x1 = x * cy - z * sy;
+    var z1 = x * sy + z * cy;
+    var cx = Math.cos(rx), sx = Math.sin(rx);
+    var y2 = y * cx - z1 * sx;
+    var z2 = y * sx + z1 * cx;
+    return [x1, y2, z2];
+  }
+
+  function proj(p, cx, cy, scale) {
+    var d = 3.2;
+    var f = d / (d - p[2] * 0.65);
+    return [cx + p[0] * scale * f, cy + p[1] * scale * f, p[2], f];
+  }
+
+  /* 在任意 Canvas 上下文指定坐标绘制 3D 光学数据宝石雕塑 */
+  function drawSculpture(ctx, sigil, cx, cy, radius, time, statusKey) {
+    var pal = PALETTE[statusKey] || PALETTE.done;
+    var ry = time * 0.55;
+    var rx = 0.38 + Math.sin(time * 0.35) * 0.14;
+
+    ctx.save();
+
+    /* 底层光学折射辉光 */
+    var bg = ctx.createRadialGradient(cx, cy, radius * 0.08, cx, cy, radius * 1.25);
+    bg.addColorStop(0, pal.dim);
+    bg.addColorStop(0.55, 'rgba(10,18,34,0.35)');
+    bg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = bg;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius * 1.25, 0, Math.PI * 2);
+    ctx.fill();
+
+    /* 外圈精密天文游标环 */
+    ctx.strokeStyle = pal.main;
+    ctx.globalAlpha = 0.32;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius * 1.02, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.globalAlpha = 0.65;
+    ctx.setLineDash([2, 6]);
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius * 0.90, ry * 0.5, ry * 0.5 + Math.PI * 1.5);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    /* 核心 3D 几何体（按 13 部作品专属定制） */
+    ctx.globalAlpha = 1;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    var pts = [];
+    var edges = [];
+
+    if (sigil === 'helix') {
+      /* 《美丽新世界》：3D 双螺旋 */
+      for (var i = 0; i < 16; i++) {
+        var t = (i / 15) * Math.PI * 2.4;
+        var y = (i / 15 - 0.5) * 1.55;
+        pts.push([Math.cos(t) * 0.48, y, Math.sin(t) * 0.48]);
+        pts.push([Math.cos(t + Math.PI) * 0.48, y, Math.sin(t + Math.PI) * 0.48]);
+        if (i > 0) {
+          edges.push([(i - 1) * 2, i * 2]);
+          edges.push([(i - 1) * 2 + 1, i * 2 + 1]);
+        }
+        if (i % 2 === 0) edges.push([i * 2, i * 2 + 1]);
+      }
+    } else if (sigil === 'thruster') {
+      /* 《流浪地球》：行星赤道环 + 推进光柱 */
+      for (var i = 0; i < 16; i++) {
+        var a = (i / 16) * Math.PI * 2;
+        pts.push([Math.cos(a) * 0.68, 0.2, Math.sin(a) * 0.68]);
+        edges.push([i, (i + 1) % 16]);
+      }
+      pts.push([0, -0.92, 0], [0, 0.2, 0], [-0.26, -0.52, 0], [0.26, -0.52, 0], [0, -0.52, -0.26], [0, -0.52, 0.26]);
+      edges.push([16, 17], [16, 18], [16, 19], [16, 20], [16, 21], [18, 17], [19, 17]);
+    } else if (sigil === 'moon-orbit' || sigil === 'mars-flyby') {
+      /* 双倾斜轨道环 + 核心天体菱晶 */
+      var segs = 18;
+      for (var i = 0; i < segs; i++) {
+        var a = (i / segs) * Math.PI * 2;
+        pts.push([Math.cos(a) * 0.82, Math.sin(a) * 0.22, Math.sin(a) * 0.82]);
+        edges.push([i, (i + 1) % segs]);
+      }
+      var off = pts.length;
+      pts.push([0, -0.45, 0], [0, 0.45, 0], [0.42, 0, 0], [-0.42, 0, 0], [0, 0, 0.42], [0, 0, -0.42]);
+      [[0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5],[2,4],[4,3],[3,5],[5,2]].forEach(function (e) {
+        edges.push([off + e[0], off + e[1]]);
+      });
+    } else if (sigil === 'cannon-arc') {
+      /* 《从地球到月球》：双天体与 3D 抛物弹道 */
+      for (var i = 0; i <= 14; i++) {
+        var u = i / 14;
+        var x = -0.78 + u * 1.56;
+        var y = 0.42 - Math.sin(u * Math.PI) * 0.95 - u * 0.65;
+        var z = Math.sin(u * Math.PI) * 0.35;
+        pts.push([x, y, z]);
+        if (i > 0) edges.push([i - 1, i]);
+      }
+      var o = pts.length;
+      pts.push([-0.78, 0.42, 0], [0.78, -0.23, 0]);
+      /* 起点终点的迷你菱晶 */
+      pts.push([-0.78, 0.24, 0], [-0.78, 0.60, 0], [-0.96, 0.42, 0], [-0.60, 0.42, 0]);
+      edges.push([o+2,o+4],[o+4,o+3],[o+3,o+5],[o+5,o+2]);
+    } else if (sigil === 'rocket-ring' || sigil === 'clarke-orbit') {
+      /* 旋转空间站 / 克拉克三节点同步轨道 */
+      var n = 18;
+      for (var i = 0; i < n; i++) {
+        var a = (i / n) * Math.PI * 2;
+        pts.push([Math.cos(a) * 0.82, 0, Math.sin(a) * 0.82]);
+        pts.push([Math.cos(a) * 0.40, 0, Math.sin(a) * 0.40]);
+        edges.push([i * 2, ((i + 1) % n) * 2]);
+        edges.push([i * 2 + 1, ((i + 1) % n) * 2 + 1]);
+        if (i % 3 === 0) edges.push([i * 2, i * 2 + 1]);
+      }
+      var c0 = pts.length;
+      pts.push([0, -0.45, 0], [0, 0.45, 0]);
+      edges.push([c0, c0 + 1]);
+    } else if (sigil === 'prism') {
+      /* 《隐身人》：3D 光学折射三棱柱 */
+      var h = 0.68, r = 0.62;
+      for (var i = 0; i < 3; i++) {
+        var a = (i * Math.PI * 2) / 3 - Math.PI / 2;
+        pts.push([Math.cos(a) * r, -h, Math.sin(a) * r]);
+        pts.push([Math.cos(a) * r,  h, Math.sin(a) * r]);
+        edges.push([i * 2, i * 2 + 1]);
+        edges.push([i * 2, ((i + 1) % 3) * 2]);
+        edges.push([i * 2 + 1, ((i + 1) % 3) * 2 + 1]);
+      }
+      var o = pts.length;
+      pts.push([-0.95, -0.1, 0], [0, 0, 0], [0.95, 0.25, 0.15]);
+      edges.push([o, o + 1], [o + 1, o + 2]);
+    } else if (sigil === 'credit-grid' || sigil === 'automaton') {
+      /* 3D 立方晶格 / 演化多面体 */
+      var s = 0.50;
+      [-s, s].forEach(function (x) {
+        [-s, s].forEach(function (y) {
+          [-s, s].forEach(function (z) { pts.push([x, y, z]); });
+        });
+      });
+      [[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7],[0,7],[1,6]].forEach(function (e) {
+        edges.push(e);
+      });
+    } else {
+      /* 通用高切面八面体 + 赤道星环（R.U.R. / 火星纪事 / 阿爱里塔 / 默认抽屉晶体） */
+      pts.push([0, -0.82, 0], [0, 0.82, 0], [0.64, 0, 0], [-0.64, 0, 0], [0, 0, 0.64], [0, 0, -0.64]);
+      [[0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5],[2,4],[4,3],[3,5],[5,2]].forEach(function (e) {
+        edges.push(e);
+      });
+      var base = pts.length;
+      for (var i = 0; i < 14; i++) {
+        var a = (i / 14) * Math.PI * 2;
+        pts.push([Math.cos(a) * 0.86, Math.sin(a) * 0.18, Math.sin(a) * 0.86]);
+        edges.push([base + i, base + ((i + 1) % 14)]);
+      }
+    }
+
+    var projected = pts.map(function (p) {
+      return proj(rotXY(p[0], p[1], p[2], rx, ry), cx, cy, radius * 0.78);
+    });
+
+    /* 绘边（按深度分层明暗） */
+    for (var k = 0; k < edges.length; k++) {
+      var a = projected[edges[k][0]];
+      var b = projected[edges[k][1]];
+      if (!a || !b) continue;
+      var zAvg = (a[2] + b[2]) * 0.5;
+      var alpha = Math.max(0.22, Math.min(0.95, 0.58 + zAvg * 0.42));
+      ctx.strokeStyle = zAvg > 0.15 ? pal.hi : pal.main;
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = zAvg > 0.2 ? 1.55 : 1.0;
+      ctx.beginPath();
+      ctx.moveTo(a[0], a[1]);
+      ctx.lineTo(b[0], b[1]);
+      ctx.stroke();
+    }
+
+    /* 顶点高光微粒 */
+    ctx.fillStyle = pal.hi;
+    for (var v = 0; v < projected.length; v += (projected.length > 24 ? 2 : 1)) {
+      var pv = projected[v];
+      ctx.globalAlpha = Math.max(0.25, Math.min(0.95, 0.55 + pv[2] * 0.45));
+      ctx.beginPath();
+      ctx.arc(pv[0], pv[1], pv[2] > 0.2 ? 2.1 : 1.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  /* 独立迷你 Canvas 动画器（用于详情抽屉顶部与名篇卡片） */
+  function mountMiniCanvas(canvas, sigil, statusKey) {
+    if (!canvas) return { dispose: function () {} };
+    var ctx = canvas.getContext('2d');
+    var dpr = Math.min(global.devicePixelRatio || 1, 2);
+    var size = canvas.clientWidth || 120;
+    canvas.width = size * dpr;
+    canvas.height = size * dpr;
+    var rafId = 0, disposed = false;
+
+    function loop(now) {
+      if (disposed || !ctx) return;
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, size, size);
+      drawSculpture(ctx, sigil, size / 2, size / 2, size * 0.42, now * 0.001, statusKey);
+      ctx.restore();
+      rafId = global.requestAnimationFrame(loop);
+    }
+    rafId = global.requestAnimationFrame(loop);
+    return {
+      dispose: function () {
+        disposed = true;
+        global.cancelAnimationFrame(rafId);
+      }
+    };
+  }
+
+  global.WishersGems = {
+    drawSculpture: drawSculpture,
+    mountMiniCanvas: mountMiniCanvas,
+    PALETTE: PALETTE
+  };
+})(window);
+/* ===== observatory-engine.js ===== */
+/* ==========================================================================
+   《许愿者的长夜》v2.0 全屏空间观测台引擎（Unified Spatial Data-Gem Stage）
+   81 颗多面体数据宝石在五大信息图表拓扑间实时弹簧变形：
+     1. helix    · 星河螺旋（3D 时间隧道，支持拖拽 360° 旋转）
+     2. matrix   · 流光矩阵（26° 星光流线 + 1865–2026 现实时间锋面实时点燃）
+     3. clusters · 梦想星云（6 大人类愿景星座 + 兑现率弧环）
+     4. beacons  · 十三灯塔（13 部代表名篇 3D 光学雕塑轨道）
+     5. atlas    · 宇宙来处（3D 可旋转经纬天球仪 + 国家引力弧）
+   ========================================================================== */
+(function (global) {
+  'use strict';
+
+  var STATUS_COL = {
+    done: { main: '#e8c682', hi: '#fff4d6', glow: 'rgba(232,198,130,0.58)', label: '已实现' },
+    part: { main: '#8cc4ff', hi: '#e6f3ff', glow: 'rgba(140,196,255,0.48)', label: '部分实现' },
+    none: { main: '#7c8da8', hi: '#c9d5e6', glow: 'rgba(124,141,168,0.30)', label: '未实现' },
+    bad:  { main: '#d48d7e', hi: '#f7cfc6', glow: 'rgba(212,141,126,0.42)', label: '年份待核' }
+  };
+
+  var NATION_GEO = {
+    '美国': [39.8, -98.5],
+    '英国': [54.0, -2.0],
+    '苏联': [55.7, 49.1],
+    '俄国': [59.9, 30.3],
+    '中国': [35.0, 104.0],
+    '加拿大': [56.1, -106.3],
+    '法国': [46.2, 2.2],
+    '波兰': [51.9, 19.1],
+    '德国': [51.1, 10.4],
+    '捷克斯洛伐克': [49.8, 15.5]
+  };
+
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, function (m) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+    });
+  }
+
+  function create(opts) {
+    var canvas = opts.canvas;
+    var tipEl = opts.tipEl;
+    var data = opts.data;
+    var gems = global.WishersGems;
+    var audio = opts.audio;
+    var onSelect = opts.onSelect || function () {};
+    var onYearChange = opts.onYearChange || function () {};
+
+    if (!canvas || !data) return null;
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+
+    var W = global.innerWidth, H = global.innerHeight, DPR = 1;
+    var view = 'helix';
+    var filterStatus = 'all';
+    var filterTheme = 'all';
+    var searchQuery = '';
+    var curtainYear = 2026;
+    var prevCurtainYear = 2026;
+    var spotlightIdx = -1;
+    var hoveredIdx = -1;
+    var activeBeaconIdx = 0;
+
+    var camYaw = -0.35, camPitch = 0.24;
+    var targetYaw = -0.35, targetPitch = 0.24;
+    var autoSpin = true;
+    var dragging = false;
+    var dragX = 0, dragY = 0;
+    var pointerX = -999, pointerY = -999;
+    var ripples = [];
+    var rafId = 0, disposed = false;
+
+    var stageOffsetX = 0;
+    var targetOffsetX = 0;
+
+    var TKS = data.axis.TKS;
+    var GX0 = data.axis.GX0, GX1 = data.axis.GX1;
+    var ANG_RAD = (data.axis.ANG || 26) * Math.PI / 180;
+    var SIN_A = Math.sin(ANG_RAD), COS_A = Math.cos(ANG_RAD);
+
+    function yearToRawX(y) {
+      if (y <= TKS[0][0]) return TKS[0][1];
+      for (var i = 0; i < TKS.length - 1; i++) {
+        if (y <= TKS[i + 1][0]) {
+          var t = (y - TKS[i][0]) / (TKS[i + 1][0] - TKS[i][0]);
+          return TKS[i][1] + t * (TKS[i + 1][1] - TKS[i][1]);
+        }
+      }
+      return TKS[TKS.length - 1][1];
+    }
+
+    var beaconByCase = {};
+    data.circles.forEach(function (ci, bi) { beaconByCase[ci.caseIdx] = { circle: ci, bIdx: bi }; });
+
+    var yearCounts = {}, yearCursor = {};
+    data.cases.forEach(function (c) { yearCounts[c.y0] = (yearCounts[c.y0] || 0) + 1; });
+
+    var nodes = data.cases.map(function (c, idx) {
+      var n = yearCounts[c.y0] || 1;
+      var k = yearCursor[c.y0] || 0;
+      yearCursor[c.y0] = k + 1;
+      var jitter = n > 1 ? ((k - (n - 1) / 2) * 3.8) : 0;
+
+      var waitY = c.bad
+        ? Math.min(72, Math.max(18, Math.abs(c.w || 24)))
+        : (c.y1 === null || c.w <= 0 ? Math.max(18, Math.min(138, 2026 - c.y0)) : Math.max(4, c.w));
+
+      var geo = NATION_GEO[c.c] || [35, 10];
+      var latR = (geo[0] + (Math.sin(idx * 7.3) * 4.5)) * Math.PI / 180;
+      var lonR = (geo[1] + (Math.cos(idx * 5.1) * 6.5)) * Math.PI / 180;
+
+      return {
+        c: c,
+        idx: idx,
+        key: c._key,
+        rawX: yearToRawX(c.y0) + jitter,
+        waitYears: waitY,
+        latR: latR,
+        lonR: lonR,
+        x: W * 0.5, y: H * 0.5,
+        tx: W * 0.5, ty: H * 0.5,
+        x0: W * 0.5, y0: H * 0.5,
+        tx0: W * 0.5, ty0: H * 0.5,
+        z: 0, size: 4, tSize: 4,
+        alpha: 0.9, tAlpha: 0.9,
+        phase: (idx * 1.618) % (Math.PI * 2),
+        beacon: beaconByCase[idx] || null
+      };
+    });
+
+    var clusterCenters = [];
+
+    function resize() {
+      W = Math.max(320, global.innerWidth);
+      H = Math.max(420, global.innerHeight);
+      DPR = Math.min(global.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(W * DPR);
+      canvas.height = Math.round(H * DPR);
+    }
+
+    function matchesFilter(nd) {
+      if (filterStatus !== 'all' && nd.key !== filterStatus) return false;
+      if (filterTheme !== 'all' && nd.c._theme !== filterTheme) return false;
+      if (searchQuery) {
+        var q = searchQuery.toLowerCase();
+        var hay = (nd.c.t + ' ' + nd.c.a + ' ' + nd.c.c + ' ' + nd.c.pre + ' ' + nd.c.y0).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    }
+
+    function rot3(x, y, z, pitch, yaw) {
+      var cy = Math.cos(yaw), sy = Math.sin(yaw);
+      var x1 = x * cy - z * sy;
+      var z1 = x * sy + z * cy;
+      var cp = Math.cos(pitch), sp = Math.sin(pitch);
+      var y2 = y * cp - z1 * sp;
+      var z2 = y * sp + z1 * cp;
+      return [x1, y2, z2];
+    }
+
+    function computeTargets(tSec) {
+      var cx = W * 0.5 + stageOffsetX;
+      var cy = H * 0.51;
+      var minDim = Math.min(W - Math.abs(stageOffsetX) * 1.4, H);
+
+      if (view === 'helix') {
+        var Rbase = minDim * 0.25;
+        var Hspan = H * 0.62;
+        for (var i = 0; i < nodes.length; i++) {
+          var nd = nodes[i];
+          var u = (nd.c.y0 - 1865) / (2026 - 1865);
+          var angle = u * Math.PI * 5.2 + (nd.idx % 3) * 0.14;
+          var rad = Rbase * (0.58 + (nd.waitYears / 145) * 0.72);
+          var x3 = Math.cos(angle) * rad;
+          var y3 = (0.5 - u) * Hspan;
+          var z3 = Math.sin(angle) * rad;
+          var r = rot3(x3, y3, z3, camPitch, camYaw);
+          var f = 760 / (760 - r[2]);
+          nd.tx = cx + r[0] * f;
+          nd.ty = cy + r[1] * f;
+          nd.tx0 = cx;
+          nd.ty0 = cy + r[1] * f;
+          nd.z = r[2];
+          nd.tSize = Math.max(2.6, (nd.key === 'done' ? 5.6 : 4.2) * f);
+        }
+      } else if (view === 'matrix') {
+        var leftPad = stageOffsetX > 40 ? Math.min(W * 0.34, 410) : Math.max(54, W * 0.08);
+        var rightPad = Math.max(64, W * 0.075);
+        var topPad = Math.max(92, H * 0.14);
+        var botPad = Math.max(115, H * 0.18);
+        var usableW = Math.max(240, W - leftPad - rightPad);
+        var usableH = Math.max(220, H - topPad - botPad);
+        var baseY = H - botPad;
+        var maxLen = (usableH * 0.90) / COS_A;
+        var pxPerYear = maxLen / 148;
+
+        for (var i = 0; i < nodes.length; i++) {
+          var nd = nodes[i];
+          var normX = (nd.rawX - GX0) / (GX1 - GX0);
+          var sx = leftPad + normX * usableW;
+          var sy = baseY;
+          var len = Math.min(maxLen, nd.waitYears * pxPerYear);
+          nd.tx0 = sx;
+          nd.ty0 = sy;
+          nd.tx = sx + len * SIN_A;
+          nd.ty = sy - len * COS_A;
+          nd.z = 0;
+          nd.tSize = nd.key === 'done' ? 4.8 : 3.4;
+        }
+      } else if (view === 'clusters') {
+        var themes = data.themes;
+        clusterCenters = [];
+        var cols = W < 820 ? 2 : 3;
+        var rows = Math.ceil(themes.length / cols);
+        var areaL = stageOffsetX > 40 ? Math.min(W * 0.30, 360) : W * 0.10;
+        var areaR = W * 0.92;
+        var areaT = H * 0.22;
+        var areaB = H * 0.80;
+        var cellW = (areaR - areaL) / cols;
+        var cellH = (areaB - areaT) / rows;
+
+        var themeMap = {};
+        themes.forEach(function (th, ti) {
+          var col = ti % cols;
+          var row = Math.floor(ti / cols);
+          var tcx = areaL + (col + 0.5) * cellW;
+          var tcy = areaT + (row + 0.5) * cellH;
+          var rad = Math.min(cellW, cellH) * 0.31;
+          var obj = { th: th, x: tcx, y: tcy, r: rad, cursor: 0 };
+          clusterCenters.push(obj);
+          themeMap[th.id] = obj;
+        });
+
+        for (var i = 0; i < nodes.length; i++) {
+          var nd = nodes[i];
+          var cl = themeMap[nd.c._theme] || clusterCenters[0];
+          var count = cl.th.count || 1;
+          var idxIn = cl.cursor++;
+          var ringR = cl.r * (0.30 + 0.58 * Math.sqrt((idxIn + 0.5) / count));
+          var ang = idxIn * 2.39996 + tSec * 0.08 * (idxIn % 2 === 0 ? 1 : -1);
+          nd.tx = cl.x + Math.cos(ang) * ringR;
+          nd.ty = cl.y + Math.sin(ang) * ringR;
+          nd.tx0 = cl.x;
+          nd.ty0 = cl.y;
+          nd.z = 0;
+          nd.tSize = nd.key === 'done' ? 5.2 : 3.8;
+        }
+      } else if (view === 'beacons') {
+        var bCount = data.circles.length;
+        var arcR = minDim * 0.36;
+        for (var i = 0; i < nodes.length; i++) {
+          var nd = nodes[i];
+          if (nd.beacon) {
+            var bi = nd.beacon.bIdx;
+            var a = (bi / bCount) * Math.PI * 2 - Math.PI / 2 + camYaw * 0.25;
+            var rx = Math.cos(a) * arcR * 1.15;
+            var ry = Math.sin(a) * arcR * 0.62;
+            nd.tx = cx + rx;
+            nd.ty = cy + ry;
+            nd.tx0 = cx;
+            nd.ty0 = cy;
+            nd.z = Math.sin(a) * 120;
+            nd.tSize = bi === activeBeaconIdx ? 34 : 24;
+          } else {
+            var ba = (i / nodes.length) * Math.PI * 2 + tSec * 0.025;
+            var br = minDim * (0.48 + (i % 5) * 0.045);
+            nd.tx = cx + Math.cos(ba) * br * 1.35;
+            nd.ty = cy + Math.sin(ba) * br * 0.78;
+            nd.tx0 = nd.tx;
+            nd.ty0 = nd.ty;
+            nd.z = -180;
+            nd.tSize = 2.0;
+          }
+        }
+      } else if (view === 'atlas') {
+        var globeR = minDim * 0.31;
+        for (var i = 0; i < nodes.length; i++) {
+          var nd = nodes[i];
+          var gx = globeR * Math.cos(nd.latR) * Math.cos(nd.lonR);
+          var gy = -globeR * Math.sin(nd.latR);
+          var gz = globeR * Math.cos(nd.latR) * Math.sin(nd.lonR);
+          var r = rot3(gx, gy, gz, camPitch, camYaw);
+          var f = 820 / (820 - r[2]);
+          nd.tx = cx + r[0] * f;
+          nd.ty = cy + r[1] * f;
+          var rOut = rot3(gx * 1.14, gy * 1.14, gz * 1.14, camPitch, camYaw);
+          var fOut = 820 / (820 - rOut[2]);
+          nd.tx0 = cx + r[0] * f;
+          nd.ty0 = cy + r[1] * f;
+          nd.tx = cx + rOut[0] * fOut;
+          nd.ty = cy + rOut[1] * fOut;
+          nd.z = r[2];
+          nd.tSize = r[2] > -40 ? Math.max(2.6, 4.6 * fOut) : 1.8;
+        }
+      }
+    }
+
+    function drawGem(x, y, r, key, alpha, isFocus, tSec, phase) {
+      var col = STATUS_COL[key] || STATUS_COL.none;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      if (key === 'done') {
+        var pulse = 1 + 0.12 * Math.sin(tSec * 2.4 + phase);
+        var rad = r * pulse;
+        var g = ctx.createRadialGradient(x, y, 0, x, y, rad * 3.0);
+        g.addColorStop(0, col.hi);
+        g.addColorStop(0.32, col.main);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, rad * 3.0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = col.hi;
+        ctx.lineWidth = isFocus ? 1.5 : 1.0;
+        var spike = rad * (isFocus ? 2.8 : 2.1);
+        ctx.beginPath();
+        ctx.moveTo(x - spike, y); ctx.lineTo(x + spike, y);
+        ctx.moveTo(x, y - spike); ctx.lineTo(x, y + spike);
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(x, y, Math.max(1.5, rad * 0.48), 0, Math.PI * 2);
+        ctx.fill();
+      } else if (key === 'part') {
+        var rr = r * (isFocus ? 1.45 : 1.05);
+        if (isFocus) {
+          ctx.shadowColor = col.main;
+          ctx.shadowBlur = 14;
+        }
+        ctx.fillStyle = col.hi;
+        ctx.beginPath();
+        ctx.moveTo(x, y - rr * 1.25);
+        ctx.lineTo(x + rr * 0.95, y);
+        ctx.lineTo(x, y + rr * 1.25);
+        ctx.lineTo(x - rr * 0.95, y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      } else if (key === 'bad') {
+        ctx.strokeStyle = col.hi;
+        ctx.lineWidth = isFocus ? 1.8 : 1.2;
+        ctx.beginPath();
+        ctx.arc(x, y, r * (isFocus ? 1.45 : 1.0), 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = col.main;
+        ctx.beginPath();
+        ctx.arc(x, y, Math.max(1.6, r * 0.65), 0, Math.PI * 2);
+        ctx.fill();
+        if (isFocus) {
+          ctx.strokeStyle = col.hi;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(x, y, r * 1.8, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawViewDecor(tSec) {
+      var cx = W * 0.5 + stageOffsetX;
+      var cy = H * 0.51;
+      var minDim = Math.min(W - Math.abs(stageOffsetX) * 1.4, H);
+
+      ctx.save();
+      if (view === 'helix') {
+        ctx.strokeStyle = 'rgba(232,198,130,0.14)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 7]);
+        ctx.beginPath();
+        ctx.moveTo(cx, H * 0.16);
+        ctx.lineTo(cx, H * 0.86);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.font = '10px "JetBrains Mono", Consolas, monospace';
+        ctx.fillStyle = 'rgba(232,198,130,0.55)';
+        ctx.textAlign = 'center';
+        ctx.fillText('2026 · PRESENT HORIZON', cx, H * 0.145);
+        ctx.fillText('1865 · ORIGIN OF WISHES', cx, H * 0.89);
+
+        ctx.strokeStyle = 'rgba(140,196,255,0.08)';
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, minDim * 0.34, minDim * 0.11, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (view === 'matrix') {
+        var leftPad = stageOffsetX > 40 ? Math.min(W * 0.34, 410) : Math.max(54, W * 0.08);
+        var rightPad = Math.max(64, W * 0.075);
+        var topPad = Math.max(92, H * 0.14);
+        var botPad = Math.max(115, H * 0.18);
+        var usableW = Math.max(240, W - leftPad - rightPad);
+        var usableH = Math.max(220, H - topPad - botPad);
+        var baseY = H - botPad;
+        var maxLen = (usableH * 0.90) / COS_A;
+        var pxPerYear = maxLen / 148;
+
+        ctx.font = '10px "JetBrains Mono", Consolas, monospace';
+        ctx.textAlign = 'left';
+        [25, 50, 100].forEach(function (yr) {
+          var y = baseY - yr * pxPerYear * COS_A;
+          if (y < topPad) return;
+          ctx.strokeStyle = 'rgba(186,208,242,0.07)';
+          ctx.setLineDash([2, 6]);
+          ctx.beginPath();
+          ctx.moveTo(leftPad - 12, y);
+          ctx.lineTo(W - rightPad + 12, y);
+          ctx.stroke();
+          ctx.fillStyle = 'rgba(138,151,174,0.6)';
+          ctx.fillText('+' + yr + 'Y', leftPad - 44, y + 3);
+        });
+        ctx.setLineDash([]);
+
+        ctx.strokeStyle = 'rgba(232,198,130,0.32)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(leftPad - 16, baseY + 0.5);
+        ctx.lineTo(W - rightPad + 16, baseY + 0.5);
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        TKS.forEach(function (tk) {
+          var tx = leftPad + ((tk[1] - GX0) / (GX1 - GX0)) * usableW;
+          ctx.strokeStyle = 'rgba(186,208,242,0.06)';
+          ctx.beginPath();
+          ctx.moveTo(tx, topPad);
+          ctx.lineTo(tx, baseY);
+          ctx.stroke();
+          ctx.strokeStyle = 'rgba(232,198,130,0.75)';
+          ctx.beginPath();
+          ctx.moveTo(tx, baseY - 4);
+          ctx.lineTo(tx, baseY + 7);
+          ctx.stroke();
+          ctx.fillStyle = 'rgba(210,220,235,0.85)';
+          ctx.fillText(String(tk[0]), tx, baseY + 22);
+        });
+
+        var curX = leftPad + ((yearToRawX(curtainYear) - GX0) / (GX1 - GX0)) * usableW;
+        var gCur = ctx.createLinearGradient(curX, topPad - 16, curX, baseY + 8);
+        gCur.addColorStop(0, 'rgba(232,198,130,0.05)');
+        gCur.addColorStop(0.5, 'rgba(232,198,130,0.65)');
+        gCur.addColorStop(1, 'rgba(232,198,130,0.92)');
+        ctx.strokeStyle = gCur;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(curX, topPad - 16);
+        ctx.lineTo(curX, baseY + 8);
+        ctx.stroke();
+
+        ctx.fillStyle = '#f9e6bc';
+        ctx.font = '600 11px "JetBrains Mono", Consolas, monospace';
+        ctx.fillText('REALITY · ' + Math.round(curtainYear), curX, topPad - 22);
+      } else if (view === 'clusters') {
+        clusterCenters.forEach(function (cl) {
+          var th = cl.th;
+          var isSel = filterTheme === th.id;
+
+          ctx.strokeStyle = isSel ? th.color : 'rgba(186,208,242,0.11)';
+          ctx.lineWidth = isSel ? 1.5 : 1;
+          ctx.beginPath();
+          ctx.arc(cl.x, cl.y, cl.r, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = th.color;
+          ctx.globalAlpha = isSel ? 0.95 : 0.65;
+          ctx.lineWidth = 2.4;
+          var endA = -Math.PI / 2 + (th.rate / 100) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.arc(cl.x, cl.y, cl.r + 5, -Math.PI / 2, endA);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = isSel ? '#ffffff' : '#e6edf8';
+          ctx.font = '500 13px "Songti SC", "Noto Serif SC", serif';
+          ctx.fillText(th.name, cl.x, cl.y + cl.r + 24);
+
+          ctx.fillStyle = th.color;
+          ctx.font = '10.5px "JetBrains Mono", Consolas, monospace';
+          ctx.fillText(th.count + ' 条 · 兑现 ' + th.rate + '% · 均等 ' + th.avgWait + 'Y', cl.x, cl.y + cl.r + 41);
+        });
+      } else if (view === 'beacons') {
+        var arcR = minDim * 0.36;
+        ctx.strokeStyle = 'rgba(232,198,130,0.16)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 8]);
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, arcR * 1.15, arcR * 0.62, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else if (view === 'atlas') {
+        var globeR = minDim * 0.31;
+        ctx.strokeStyle = 'rgba(140,196,255,0.13)';
+        ctx.lineWidth = 0.9;
+
+        [-60, -30, 0, 30, 60].forEach(function (latDeg) {
+          var lat = latDeg * Math.PI / 180;
+          ctx.beginPath();
+          for (var s = 0; s <= 48; s++) {
+            var lon = (s / 48) * Math.PI * 2;
+            var p = rot3(globeR * Math.cos(lat) * Math.cos(lon), -globeR * Math.sin(lat), globeR * Math.cos(lat) * Math.sin(lon), camPitch, camYaw);
+            var f = 820 / (820 - p[2]);
+            var sx = cx + p[0] * f, sy = cy + p[1] * f;
+            if (s === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+          }
+          ctx.stroke();
+        });
+
+        for (var m = 0; m < 12; m++) {
+          var lon0 = (m / 12) * Math.PI * 2;
+          ctx.beginPath();
+          for (var s = 0; s <= 32; s++) {
+            var lat = -Math.PI / 2 + (s / 32) * Math.PI;
+            var p = rot3(globeR * Math.cos(lat) * Math.cos(lon0), -globeR * Math.sin(lat), globeR * Math.cos(lat) * Math.sin(lon0), camPitch, camYaw);
+            var f = 820 / (820 - p[2]);
+            var sx = cx + p[0] * f, sy = cy + p[1] * f;
+            if (s === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+          }
+          ctx.stroke();
+        }
+
+        ctx.font = '11px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.textAlign = 'center';
+        data.stats.nations.forEach(function (nat) {
+          var lat = nat.lat * Math.PI / 180, lon = nat.lon * Math.PI / 180;
+          var p = rot3(globeR * 1.18 * Math.cos(lat) * Math.cos(lon), -globeR * 1.18 * Math.sin(lat), globeR * 1.18 * Math.cos(lat) * Math.sin(lon), camPitch, camYaw);
+          if (p[2] > -20) {
+            var f = 820 / (820 - p[2]);
+            var sx = cx + p[0] * f, sy = cy + p[1] * f;
+            ctx.fillStyle = nat.p > 20 ? '#f9e6bc' : 'rgba(197,206,221,0.82)';
+            ctx.fillText(nat.n + ' ' + nat.p + '%', sx, sy - 8);
+          }
+        });
+      }
+      ctx.restore();
+    }
+
+    function showTooltip(nd, mx, my) {
+      if (!tipEl) return;
+      var c = nd.c;
+      var col = STATUS_COL[nd.key] || STATUS_COL.none;
+      var yrs = c.bad
+        ? (c.y0 + ' → ' + c.y1 + '（待核）')
+        : (c.y1 !== null ? (c.y0 + ' → ' + c.y1 + ' · 等候 ' + c.w + ' 年') : (c.y0 + ' → 至今未兑现'));
+      tipEl.innerHTML =
+        '<div class="tip-top">' +
+          '<span class="tip-badge" style="color:' + col.main + '">' + esc(c.st) + '</span>' +
+          '<span class="tip-years">' + yrs + '</span>' +
+        '</div>' +
+        '<div class="tip-title">' + esc(c.t) + '</div>' +
+        '<div class="tip-author">' + esc(c.a) + ' · ' + esc(c.c) + '</div>' +
+        '<div class="tip-pre">' + esc(c.pre || '点击展开完整档案与双星对比。') + '</div>' +
+        '<div class="tip-cta">CLICK TO INSPECT · 点击展开光学档案</div>';
+
+      var tw = 310, th = 176;
+      var left = mx + 22, top = my - 24;
+      if (left + tw > W - 14) left = mx - tw - 22;
+      if (left < 14) left = 14;
+      if (top + th > H - 14) top = H - th - 14;
+      if (top < 70) top = 70;
+      tipEl.style.left = left + 'px';
+      tipEl.style.top = top + 'px';
+      tipEl.classList.add('show');
+    }
+
+    function hideTooltip() {
+      if (tipEl) tipEl.classList.remove('show');
+    }
+
+    function distToSeg(px, py, x0, y0, x1, y1) {
+      var dx = x1 - x0, dy = y1 - y0;
+      var l2 = dx * dx + dy * dy;
+      if (l2 === 0) return Math.hypot(px - x0, py - y0);
+      var t = Math.max(0, Math.min(1, ((px - x0) * dx + (py - y0) * dy) / l2));
+      return Math.hypot(px - (x0 + t * dx), py - (y0 + t * dy));
+    }
+
+    function render(now) {
+      if (disposed) return;
+      rafId = global.requestAnimationFrame(render);
+      var tSec = now * 0.001;
+
+      if (autoSpin && !dragging && (view === 'helix' || view === 'atlas' || view === 'beacons')) {
+        targetYaw += (view === 'atlas' ? 0.0032 : 0.0022);
+      }
+      camYaw += (targetYaw - camYaw) * 0.08;
+      camPitch += (targetPitch - camPitch) * 0.08;
+      stageOffsetX += (targetOffsetX - stageOffsetX) * 0.08;
+
+      computeTargets(tSec);
+
+      for (var i = 0; i < nodes.length; i++) {
+        var nd = nodes[i];
+        nd.x += (nd.tx - nd.x) * 0.11;
+        nd.y += (nd.ty - nd.y) * 0.11;
+        nd.x0 += (nd.tx0 - nd.x0) * 0.11;
+        nd.y0 += (nd.ty0 - nd.y0) * 0.11;
+        nd.size += (nd.tSize - nd.size) * 0.12;
+      }
+
+      ctx.save();
+      ctx.scale(DPR, DPR);
+      ctx.clearRect(0, 0, W, H);
+
+      drawViewDecor(tSec);
+
+      var order = nodes.slice().sort(function (a, b) { return a.z - b.z; });
+      var hasFocus = hoveredIdx !== -1 || spotlightIdx !== -1;
+
+      for (var oi = 0; oi < order.length; oi++) {
+        var nd = order[oi];
+        var matched = matchesFilter(nd);
+        var isHover = nd.idx === hoveredIdx;
+        var isSpot = nd.idx === spotlightIdx;
+
+        var curtainState = 'full';
+        if (view === 'matrix' && curtainYear < 2026) {
+          if (nd.c.y0 > curtainYear) curtainState = 'future';
+          else if (!nd.c.bad && nd.c.y1 !== null && nd.c.y1 <= curtainYear) curtainState = 'ignited';
+          else curtainState = 'waiting';
+        }
+
+        var targetA = 0.88;
+        if (isHover || isSpot) targetA = 1.0;
+        else if (!matched) targetA = 0.06;
+        else if (curtainState === 'future') targetA = 0.07;
+        else if (curtainState === 'waiting') targetA = 0.42;
+        else if (view === 'beacons' && !nd.beacon) targetA = 0.22;
+        else if (hasFocus) targetA = 0.26;
+        else if (view === 'atlas' && nd.z < -40) targetA = 0.15;
+
+        nd.alpha += (targetA - nd.alpha) * 0.14;
+
+        var col = STATUS_COL[nd.key] || STATUS_COL.none;
+
+        if (view === 'matrix') {
+          ctx.save();
+          ctx.globalAlpha = nd.alpha;
+          var grad = ctx.createLinearGradient(nd.x0, nd.y0, nd.x, nd.y);
+          if (nd.key === 'none' || curtainState === 'waiting') {
+            grad.addColorStop(0, col.main);
+            grad.addColorStop(1, 'rgba(124,141,168,0.06)');
+          } else {
+            grad.addColorStop(0, 'rgba(255,255,255,0.12)');
+            grad.addColorStop(0.35, col.main);
+            grad.addColorStop(1, col.hi);
+          }
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = (isHover || isSpot) ? 2.6 : (nd.key === 'done' ? 1.5 : 1.1);
+          if (nd.key === 'bad') ctx.setLineDash([5, 5]);
+          if (isHover || isSpot) { ctx.shadowColor = col.main; ctx.shadowBlur = 14; }
+          ctx.beginPath();
+          ctx.moveTo(nd.x0, nd.y0);
+          ctx.lineTo(nd.x, nd.y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.shadowBlur = 0;
+          ctx.restore();
+        } else if (view === 'helix' || view === 'atlas') {
+          ctx.save();
+          ctx.globalAlpha = nd.alpha * (isHover || isSpot ? 0.85 : 0.28);
+          ctx.strokeStyle = col.main;
+          ctx.lineWidth = (isHover || isSpot) ? 1.5 : 0.8;
+          ctx.beginPath();
+          ctx.moveTo(nd.x0, nd.y0);
+          ctx.lineTo(nd.x, nd.y);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        if (view === 'beacons' && nd.beacon && gems) {
+          var isAct = nd.beacon.bIdx === activeBeaconIdx || isHover;
+          gems.drawSculpture(ctx, nd.beacon.circle.sigil, nd.x, nd.y, isAct ? 32 : 22, tSec + nd.beacon.bIdx * 0.5, nd.key);
+          ctx.save();
+          ctx.globalAlpha = isAct ? 1 : 0.78;
+          ctx.textAlign = 'center';
+          ctx.fillStyle = isAct ? '#f9e6bc' : '#dce4f2';
+          ctx.font = (isAct ? '600 12px' : '400 11px') + ' "Songti SC", "Noto Serif SC", serif';
+          ctx.fillText(nd.beacon.circle.t, nd.x, nd.y + (isAct ? 46 : 36));
+          ctx.fillStyle = '#8a97ae';
+          ctx.font = '9.5px "JetBrains Mono", Consolas, monospace';
+          ctx.fillText(nd.c.y0 + (nd.c.y1 ? ' → ' + nd.c.y1 : ' · 未兑现'), nd.x, nd.y + (isAct ? 60 : 49));
+          ctx.restore();
+        } else {
+          drawGem(nd.x, nd.y, nd.size, nd.key, nd.alpha, isHover || isSpot, tSec, nd.phase);
+        }
+
+        if (isSpot || (isHover && view !== 'beacons')) {
+          ctx.save();
+          ctx.globalAlpha = 0.88;
+          ctx.strokeStyle = '#f9e6bc';
+          ctx.lineWidth = 1.1;
+          var rr = (isSpot ? 15 : 11) + 3 * Math.sin(tSec * 3.5);
+          ctx.beginPath();
+          ctx.arc(nd.x, nd.y, rr, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      for (var ri = ripples.length - 1; ri >= 0; ri--) {
+        var rp = ripples[ri];
+        rp.r += 1.6;
+        rp.a *= 0.92;
+        if (rp.a < 0.02) { ripples.splice(ri, 1); continue; }
+        ctx.save();
+        ctx.globalAlpha = rp.a;
+        ctx.strokeStyle = rp.col;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function hitTest(mx, my) {
+      var best = -1;
+      var bestD = view === 'beacons' ? 38 : 16;
+      for (var i = 0; i < nodes.length; i++) {
+        var nd = nodes[i];
+        if (!matchesFilter(nd) && spotlightIdx !== i) continue;
+        if (view === 'beacons' && !nd.beacon) continue;
+        var d = view === 'matrix'
+          ? distToSeg(mx, my, nd.x0, nd.y0, nd.x, nd.y)
+          : Math.hypot(mx - nd.x, my - nd.y);
+        if (d < bestD) { bestD = d; best = i; }
+      }
+      return best;
+    }
+
+    function onPointerDown(e) {
+      if (e.button !== 0) return;
+      dragging = true;
+      dragX = e.clientX;
+      dragY = e.clientY;
+    }
+
+    function onPointerMove(e) {
+      var rect = canvas.getBoundingClientRect();
+      pointerX = e.clientX - rect.left;
+      pointerY = e.clientY - rect.top;
+
+      if (dragging && (view === 'helix' || view === 'atlas' || view === 'beacons')) {
+        var dx = e.clientX - dragX;
+        var dy = e.clientY - dragY;
+        dragX = e.clientX;
+        dragY = e.clientY;
+        targetYaw += dx * 0.007;
+        targetPitch = Math.max(-1.05, Math.min(1.05, targetPitch + dy * 0.006));
+        hideTooltip();
+        return;
+      }
+
+      var hit = hitTest(pointerX, pointerY);
+      if (hit !== hoveredIdx) {
+        hoveredIdx = hit;
+        if (hit !== -1 && audio) audio.pingStar(hit);
+      }
+      if (hit !== -1) {
+        canvas.style.cursor = 'pointer';
+        showTooltip(nodes[hit], pointerX, pointerY);
+      } else {
+        canvas.style.cursor = (view === 'helix' || view === 'atlas') ? 'grab' : 'crosshair';
+        hideTooltip();
+      }
+    }
+
+    function onPointerUp(e) {
+      var wasMoved = dragging && Math.hypot(e.clientX - dragX, e.clientY - dragY) > 5;
+      dragging = false;
+      if (!wasMoved) {
+        var rect = canvas.getBoundingClientRect();
+        var mx = e.clientX - rect.left, my = e.clientY - rect.top;
+        if (view === 'clusters') {
+          for (var ci = 0; ci < clusterCenters.length; ci++) {
+            var cl = clusterCenters[ci];
+            if (Math.abs(mx - cl.x) < 75 && Math.abs(my - (cl.y + cl.r + 30)) < 22) {
+              filterTheme = (filterTheme === cl.th.id) ? 'all' : cl.th.id;
+              if (audio) audio.pingSelect(ci);
+              return;
+            }
+          }
+        }
+        var hit = hitTest(mx, my);
+        if (hit !== -1) {
+          if (view === 'beacons' && nodes[hit].beacon) {
+            activeBeaconIdx = nodes[hit].beacon.bIdx;
+          }
+          onSelect(nodes[hit].c);
+        }
+      }
+    }
+
+    function onPointerLeave() {
+      dragging = false;
+      hoveredIdx = -1;
+      hideTooltip();
+    }
+
+    function setView(v, optsV) {
+      if (view !== v && audio) audio.morphSwell();
+      view = v || 'helix';
+      if (optsV && typeof optsV.offsetX === 'number') targetOffsetX = optsV.offsetX;
+      if (v === 'helix') { targetPitch = 0.24; }
+      else if (v === 'atlas') { targetPitch = 0.18; }
+      hideTooltip();
+    }
+
+    function setCurtainYear(yr) {
+      var clamped = Math.max(1865, Math.min(2026, yr));
+      if (view === 'matrix' && clamped > prevCurtainYear) {
+        var ignited = 0;
+        for (var i = 0; i < nodes.length; i++) {
+          var c = nodes[i].c;
+          if (!c.bad && c.y1 !== null && c.y1 > prevCurtainYear && c.y1 <= clamped) {
+            ripples.push({ x: nodes[i].x, y: nodes[i].y, r: 4, a: 0.95, col: STATUS_COL[nodes[i].key].hi });
+            if (ignited < 2 && audio) audio.igniteStar(i);
+            ignited++;
+          }
+        }
+      }
+      prevCurtainYear = curtainYear;
+      curtainYear = clamped;
+      onYearChange(Math.round(curtainYear));
+    }
+
+    function setFilterStatus(k) { filterStatus = k || 'all'; }
+    function setFilterTheme(t) { filterTheme = t || 'all'; }
+    function setSearch(q) { searchQuery = (q || '').trim(); }
+    function setStageOffset(px) { targetOffsetX = px || 0; }
+    function setActiveBeacon(bi) { activeBeaconIdx = bi; }
+    function spotlight(idx) { spotlightIdx = idx; }
+    function clearSpotlight() { spotlightIdx = -1; }
+
+    resize();
+    global.addEventListener('resize', resize);
+    canvas.addEventListener('pointerdown', onPointerDown);
+    global.addEventListener('pointermove', onPointerMove);
+    global.addEventListener('pointerup', onPointerUp);
+    canvas.addEventListener('pointerleave', onPointerLeave);
+    rafId = global.requestAnimationFrame(render);
+
+    return {
+      setView: setView,
+      getView: function () { return view; },
+      setCurtainYear: setCurtainYear,
+      getCurtainYear: function () { return curtainYear; },
+      setFilterStatus: setFilterStatus,
+      setFilterTheme: setFilterTheme,
+      setSearch: setSearch,
+      setStageOffset: setStageOffset,
+      setActiveBeacon: setActiveBeacon,
+      spotlight: spotlight,
+      clearSpotlight: clearSpotlight,
+      dispose: function () {
+        disposed = true;
+        global.cancelAnimationFrame(rafId);
+        global.removeEventListener('resize', resize);
+        canvas.removeEventListener('pointerdown', onPointerDown);
+        global.removeEventListener('pointermove', onPointerMove);
+        global.removeEventListener('pointerup', onPointerUp);
+        canvas.removeEventListener('pointerleave', onPointerLeave);
+      }
+    };
+  }
+
+  global.WishersObservatory = { create: create, STATUS_COL: STATUS_COL };
+})(window);
+/* ===== charts-ledger.js ===== */
+/* ==========================================================================
+   《许愿者的长夜》v2.0 精密信息图表账本与双星对比引擎
+   等待年数 · 提出年代 · 兑现率环 · 体裁归并 · N=105 来源地 · 悬停预览 + 点击锁定
+   ========================================================================== */
+(function (global) {
+  'use strict';
+
+  var STATUS_META = {
+    done: { label: '已实现 / 高度实现', color: '#e8c682' },
+    part: { label: '部分实现',          color: '#8cc4ff' },
+    none: { label: '未实现',            color: '#7c8da8' },
+    bad:  { label: '年份待核',          color: '#d48d7e' }
+  };
+
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, function (m) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+    });
+  }
+
+  function create(opts) {
+    var data = opts.data;
+    var onSelect = opts.onSelect || function () {};
+    var audio = opts.audio;
+
+    var waitEl = document.getElementById('waitChart');
+    var yearEl = document.getElementById('yearChart');
+    var rateEl = document.getElementById('rateChart');
+    var tyEl = document.getElementById('tyChart');
+
+    var ledgerTitle = document.getElementById('ledgerTitle');
+    var ledgerCount = document.getElementById('ledgerCount');
+    var ledgerHint = document.getElementById('ledgerHint');
+    var lockPill = document.getElementById('lockPill');
+    var ledgerList = document.getElementById('ledgerList');
+
+    var natListEl = document.getElementById('natList');
+    var natDetailEl = document.getElementById('nation-detail');
+    var cbarEl = document.getElementById('cbar');
+    var clistEl = document.getElementById('clist');
+
+    var lockedKey = null;
+
+    function clearVisuals(onlyHover) {
+      document.querySelectorAll('#chartCol .active').forEach(function (el) { el.classList.remove('active'); });
+      if (!onlyHover) {
+        document.querySelectorAll('#chartCol .locked').forEach(function (el) { el.classList.remove('locked'); });
+      }
+    }
+
+    function renderLedger(title, items, isLocked) {
+      if (ledgerTitle) ledgerTitle.textContent = title;
+      if (ledgerCount) ledgerCount.textContent = items.length;
+      if (ledgerHint) {
+        ledgerHint.textContent = isLocked
+          ? '已锁定筛选 · 可滚动点阅任意预想档案'
+          : '悬停左侧图表即时预览 · 点击锁定账本';
+      }
+      if (lockPill) lockPill.classList.toggle('show', !!isLocked);
+      if (!ledgerList) return;
+
+      var sorted = items.slice().sort(function (a, b) { return a.y0 - b.y0; });
+      ledgerList.innerHTML = '';
+      sorted.forEach(function (c) {
+        var meta = STATUS_META[c._key] || STATUS_META.none;
+        var row = document.createElement('div');
+        row.className = 'lrow';
+        var waitText = c.bad ? '待核' : (c.y1 !== null ? (c.w + '年') : '未兑现');
+        row.innerHTML =
+          '<span class="ly">' + c.y0 + '</span>' +
+          '<div style="min-width:0">' +
+            '<div class="lt">' + esc(c.t) + '</div>' +
+            '<div class="la">' + esc(c.a) + '</div>' +
+          '</div>' +
+          '<span class="ls" style="color:' + meta.color + '">' +
+            '<i class="bdot" style="background:' + meta.color + '"></i>' + waitText +
+          '</span>';
+        row.addEventListener('click', function () { onSelect(c); });
+        ledgerList.appendChild(row);
+      });
+    }
+
+    function unlock() {
+      lockedKey = null;
+      clearVisuals(false);
+      renderLedger('全部预想', data.cases, false);
+    }
+
+    if (lockPill) lockPill.addEventListener('click', unlock);
+
+    function bindChart(el, key, title, items) {
+      el.addEventListener('mouseenter', function () {
+        if (lockedKey) return;
+        clearVisuals(true);
+        el.classList.add('active');
+        renderLedger(title, items, false);
+        if (audio) audio.pingStar(items.length);
+      });
+      el.addEventListener('click', function () {
+        if (lockedKey === key) { unlock(); return; }
+        clearVisuals(false);
+        lockedKey = key;
+        el.classList.add('locked');
+        renderLedger(title, items, true);
+        if (audio) audio.pingSelect(items.length);
+      });
+    }
+
+    if (waitEl) {
+      var maxW = Math.max.apply(null, data.waitBins.map(function (b) { return b.count; })) || 1;
+      waitEl.innerHTML = '';
+      var listW = document.createElement('div');
+      listW.className = 'hbar-list';
+      data.waitBins.forEach(function (b) {
+        var row = document.createElement('div');
+        row.className = 'hbar-row' + (b.id === 'wn' ? ' is-none' : (b.id === 'wb' ? ' is-bad' : ''));
+        var pct = Math.max(4, Math.round((b.count / maxW) * 100));
+        row.innerHTML =
+          '<span class="hbar-lbl">' + esc(b.label) + '</span>' +
+          '<div class="hbar-track"><div class="hbar-fill" style="width:' + pct + '%"></div></div>' +
+          '<span class="hbar-val">' + b.count + '</span>';
+        bindChart(row, 'wait:' + b.id, '等待 · ' + b.label, b.items);
+        listW.appendChild(row);
+      });
+      waitEl.appendChild(listW);
+    }
+
+    if (yearEl) {
+      var maxE = Math.max.apply(null, data.yearBins.map(function (b) { return b.total; })) || 1;
+      yearEl.innerHTML = '';
+      var eraWrap = document.createElement('div');
+      eraWrap.className = 'era-chart';
+      data.yearBins.forEach(function (b) {
+        var col = document.createElement('div');
+        col.className = 'era-col';
+        var totalH = Math.max(16, Math.round((b.total / maxE) * 116));
+        var segs = '';
+        ['done', 'part', 'none', 'bad'].forEach(function (k) {
+          if (b[k] > 0) {
+            var sh = Math.max(4, Math.round((b[k] / b.total) * totalH));
+            segs += '<div class="era-seg ' + k + '" style="height:' + sh + 'px"></div>';
+          }
+        });
+        col.innerHTML =
+          '<span class="era-total">' + b.total + '</span>' +
+          '<div class="era-stack">' + segs + '</div>' +
+          '<span class="era-lbl">' + esc(b.label) + '</span>';
+        bindChart(col, 'era:' + b.id, '年代 · ' + b.label, b.items);
+        eraWrap.appendChild(col);
+      });
+      yearEl.appendChild(eraWrap);
+    }
+
+    if (rateEl) {
+      rateEl.innerHTML = '';
+      var keys = ['done', 'part', 'none', 'bad'];
+      var groups = keys.map(function (k) {
+        var list = data.cases.filter(function (c) { return c._key === k; });
+        return { key: k, label: STATUS_META[k].label, color: STATUS_META[k].color, items: list, count: list.length };
+      });
+      var total = data.cases.length || 1;
+      var radius = 62, circ = 2 * Math.PI * radius, offset = 0;
+
+      var wrap = document.createElement('div');
+      wrap.className = 'donut-wrap';
+      var ns = 'http://www.w3.org/2000/svg';
+      var svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('class', 'donut-svg');
+      svg.setAttribute('viewBox', '0 0 168 168');
+
+      var bgC = document.createElementNS(ns, 'circle');
+      bgC.setAttribute('cx', '84'); bgC.setAttribute('cy', '84'); bgC.setAttribute('r', String(radius));
+      bgC.setAttribute('fill', 'none'); bgC.setAttribute('stroke', 'rgba(186,208,242,0.08)');
+      bgC.setAttribute('stroke-width', '12');
+      svg.appendChild(bgC);
+
+      var leg = document.createElement('div');
+      leg.className = 'donut-legend';
+
+      groups.forEach(function (g) {
+        var frac = g.count / total;
+        var dash = Math.max(0, frac * circ - 3);
+        var arc = document.createElementNS(ns, 'circle');
+        arc.setAttribute('class', 'donut-arc');
+        arc.setAttribute('cx', '84'); arc.setAttribute('cy', '84'); arc.setAttribute('r', String(radius));
+        arc.setAttribute('fill', 'none');
+        arc.setAttribute('stroke', g.color);
+        arc.setAttribute('stroke-width', '12');
+        arc.setAttribute('stroke-dasharray', dash.toFixed(2) + ' ' + circ.toFixed(2));
+        arc.setAttribute('stroke-dashoffset', (-offset).toFixed(2));
+        arc.setAttribute('transform', 'rotate(-90 84 84)');
+        arc.style.color = g.color;
+        offset += frac * circ;
+        svg.appendChild(arc);
+
+        var item = document.createElement('div');
+        item.className = 'donut-item';
+        item.innerHTML = '<i style="background:' + g.color + '"></i><span>' + esc(g.label.split(' ')[0]) + '</span><span class="dv">' + g.count + '</span>';
+        bindChart(arc, 'rate:' + g.key, '状态 · ' + g.label, g.items);
+        bindChart(item, 'rate:' + g.key, '状态 · ' + g.label, g.items);
+        leg.appendChild(item);
+      });
+
+      var tV = document.createElementNS(ns, 'text');
+      tV.setAttribute('x', '84'); tV.setAttribute('y', '80'); tV.setAttribute('text-anchor', 'middle');
+      tV.setAttribute('fill', '#f9e6bc'); tV.setAttribute('font-family', '"JetBrains Mono", monospace'); tV.setAttribute('font-size', '24');
+      tV.textContent = String(data.sum.done + data.sum.part);
+      svg.appendChild(tV);
+
+      var tS = document.createElementNS(ns, 'text');
+      tS.setAttribute('x', '84'); tS.setAttribute('y', '100'); tS.setAttribute('text-anchor', 'middle');
+      tS.setAttribute('fill', '#8a97ae'); tS.setAttribute('font-size', '10');
+      tS.textContent = '已实现 / 部分';
+      svg.appendChild(tS);
+
+      wrap.appendChild(svg);
+      wrap.appendChild(leg);
+      rateEl.appendChild(wrap);
+    }
+
+    if (tyEl) {
+      var maxT = Math.max.apply(null, data.types.map(function (t) { return t.count; })) || 1;
+      tyEl.innerHTML = '';
+      var listT = document.createElement('div');
+      listT.className = 'hbar-list';
+      data.types.forEach(function (t, idx) {
+        var row = document.createElement('div');
+        row.className = 'hbar-row';
+        var pct = Math.max(4, Math.round((t.count / maxT) * 100));
+        row.innerHTML =
+          '<span class="hbar-lbl" title="' + esc(t.label) + '">' + esc(t.label) + '</span>' +
+          '<div class="hbar-track"><div class="hbar-fill" style="width:' + pct + '%"></div></div>' +
+          '<span class="hbar-val">' + t.count + '</span>';
+        bindChart(row, 'ty:' + idx, '体裁 · ' + t.label, t.items);
+        listT.appendChild(row);
+      });
+      tyEl.appendChild(listT);
+    }
+
+    renderLedger('全部预想', data.cases, false);
+
+    if (natListEl && data.stats) {
+      natListEl.innerHTML = '';
+      var maxPct = Math.max.apply(null, data.stats.nations.map(function (n) { return n.p; })) || 1;
+
+      function showNation(natObj, rowEl) {
+        natListEl.querySelectorAll('.nat-row').forEach(function (r) { r.classList.remove('on'); });
+        if (rowEl) rowEl.classList.add('on');
+        var matched = data.cases.filter(function (c) {
+          if (natObj.n === '苏联' || natObj.n === '俄国') return c.c === '俄国' || c.c === '苏联';
+          return c.c === natObj.n;
+        });
+        if (!natDetailEl) return;
+        natDetailEl.innerHTML =
+          '<div class="hh">' + esc(natObj.n) + ' · 原库 <span class="num">' + natObj.c + '</span> 条（<span class="num">' + natObj.p + '%</span>），有效 81 条中匹配 <span class="num">' + matched.length + '</span> 条</div>' +
+          '<div class="rows"></div>';
+        var rowsEl = natDetailEl.querySelector('.rows');
+        matched.sort(function (a, b) { return a.y0 - b.y0; }).forEach(function (c) {
+          var meta = STATUS_META[c._key] || STATUS_META.none;
+          var r = document.createElement('div');
+          r.className = 'lrow';
+          r.innerHTML =
+            '<span class="ly">' + c.y0 + '</span>' +
+            '<div style="min-width:0"><div class="lt">' + esc(c.t) + '</div><div class="la">' + esc(c.a) + '</div></div>' +
+            '<span class="ls" style="color:' + meta.color + '"><i class="bdot" style="background:' + meta.color + '"></i>' + esc(c.st) + '</span>';
+          r.addEventListener('click', function () { onSelect(c); });
+          rowsEl.appendChild(r);
+        });
+      }
+
+      data.stats.nations.forEach(function (nat, idx) {
+        var row = document.createElement('div');
+        row.className = 'nat-row';
+        var barW = Math.max(3, Math.round((nat.p / maxPct) * 100));
+        row.innerHTML =
+          '<span class="nat-name">' + esc(nat.n) + '</span>' +
+          '<div class="nat-track"><div class="nat-fill" style="width:' + barW + '%"></div></div>' +
+          '<span class="nat-pct">' + nat.p.toFixed(1) + '%</span>';
+        row.addEventListener('click', function () {
+          showNation(nat, row);
+          if (audio) audio.pingSelect(idx);
+        });
+        natListEl.appendChild(row);
+        if (idx === 0) showNation(nat, row);
+      });
+    }
+
+    if (cbarEl && clistEl && data.stats) {
+      var cColors = ['#e8c682', '#8cc4ff', '#d48d7e'];
+      cbarEl.innerHTML = '';
+      clistEl.innerHTML = '';
+      data.stats.continents.forEach(function (ct, i) {
+        var seg = document.createElement('div');
+        seg.className = 'cbar-seg';
+        seg.style.width = ct.p + '%';
+        seg.style.background = cColors[i % cColors.length];
+        if (ct.p >= 12) seg.textContent = ct.n + ' ' + ct.p + '%';
+        cbarEl.appendChild(seg);
+        var li = document.createElement('span');
+        li.className = 'citem';
+        li.innerHTML = '<i style="background:' + cColors[i % cColors.length] + '"></i>' + esc(ct.n) + ' <b class="num">' + ct.p + '%</b>';
+        clistEl.appendChild(li);
+      });
+    }
+
+    return { unlock: unlock, dispose: function () {} };
+  }
+
+  global.WishersCharts = { create: create };
+})(window);
+
+/* ===== app.js ===== */
+(function (global) {
+  'use strict';
+
+  var STATUS_COLOR = {
+    done: '#e8c682',
+    part: '#8cc4ff',
+    none: '#7c8da8',
+    bad:  '#d48d7e'
+  };
+
+  var state = {
+    mounted: false,
+    mode: 'story',
+    cosmos: null,
+    obs: null,
+    charts: null,
+    drawerGem: null,
+    currentCaseIdx: -1,
+    comparePin: null,
+    playing: false,
+    playTimer: 0,
+    observers: [],
+    cleanups: []
+  };
+
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, function (m) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+    });
+  }
+
+  function animateNumber(el, target, duration) {
+    if (!el) return;
+    var start = performance.now();
+    function step(now) {
+      var t = Math.min(1, (now - start) / duration);
+      var ease = 1 - Math.pow(1 - t, 3);
+      el.textContent = String(Math.round(target * ease));
+      if (t < 1) global.requestAnimationFrame(step);
+      else el.textContent = String(target);
+    }
+    global.requestAnimationFrame(step);
+  }
+
+  function mount() {
+    if (state.mounted) return;
+    state.mounted = true;
+
+    var DATA = global.DATA;
+    var audio = global.WishersAudio;
+    var gems = global.WishersGems;
+    if (!DATA) return;
+
+    var cosmosCanvas = document.getElementById('cosmos-bg');
+    if (cosmosCanvas && global.WishersCosmos) {
+      state.cosmos = global.WishersCosmos.create(cosmosCanvas);
+    }
+
+    var stageCanvas = document.getElementById('stage-canvas');
+    var tipEl = document.getElementById('tipbox');
+    if (stageCanvas && global.WishersObservatory) {
+      state.obs = global.WishersObservatory.create({
+        canvas: stageCanvas,
+        tipEl: tipEl,
+        data: DATA,
+        audio: audio,
+        onSelect: openDrawer,
+        onYearChange: updateChronoUI
+      });
+    }
+
+    animateNumber(document.getElementById('kpiTotal'), DATA.sum.total, 1100);
+    animateNumber(document.getElementById('kpiMinYear'), DATA.sum.y0min, 1250);
+    animateNumber(document.getElementById('kpiMaxWait'), DATA.sum.maxWait, 1300);
+    animateNumber(document.getElementById('kpiAvgWait'), DATA.sum.avgWait, 1200);
+    animateNumber(document.getElementById('kpiDone'), DATA.sum.done, 1150);
+
+    var chronoSliders = [
+      document.getElementById('storySlider'),
+      document.getElementById('exploreSlider')
+    ].filter(Boolean);
+    var playBtns = [
+      document.getElementById('storyPlayBtn'),
+      document.getElementById('explorePlayBtn')
+    ].filter(Boolean);
+
+    function updateChronoUI(yr) {
+      chronoSliders.forEach(function (sl) { if (Number(sl.value) !== yr) sl.value = String(yr); });
+      var proposed = 0, realized = 0;
+      DATA.cases.forEach(function (c) {
+        if (c.y0 <= yr) {
+          proposed++;
+          if (!c.bad && c.y1 !== null && c.y1 <= yr) realized++;
+        }
+      });
+      var rate = proposed ? Math.round((realized / proposed) * 100) : 0;
+
+      var ms = DATA.milestones[0];
+      for (var i = 0; i < DATA.milestones.length; i++) {
+        if (DATA.milestones[i].y <= yr) ms = DATA.milestones[i];
+      }
+
+      var yDisp1 = document.getElementById('storyYearVal');
+      var yDisp2 = document.getElementById('exploreYearVal');
+      if (yDisp1) yDisp1.textContent = String(yr);
+      if (yDisp2) yDisp2.textContent = String(yr);
+
+      var statLine = document.getElementById('storyChronoStats');
+      if (statLine) {
+        statLine.innerHTML =
+          '<span>已提出 <b class="num">' + proposed + '</b> 条</span>' +
+          '<span>已兑现 <b class="num" style="color:var(--gem-gold-hi)">' + realized + '</b> 条</span>' +
+          '<span>当年兑现率 <b class="num">' + rate + '%</b></span>';
+      }
+      var msBox = document.getElementById('storyMilestone');
+      if (msBox && ms) {
+        msBox.innerHTML = '<b>' + ms.y + ' · ' + esc(ms.title) + '</b><span>' + esc(ms.desc) + '</span>';
+      }
+    }
+
+    function stopPlay() {
+      state.playing = false;
+      if (state.playTimer) { global.clearInterval(state.playTimer); state.playTimer = 0; }
+      playBtns.forEach(function (b) { b.textContent = '▶ 播放兑现史'; b.classList.remove('active'); });
+    }
+
+    function togglePlay() {
+      if (state.playing) { stopPlay(); return; }
+      if (state.obs && state.obs.getView() !== 'matrix') {
+        setView('matrix');
+      }
+      if (state.obs && state.obs.getCurtainYear() >= 2025) {
+        state.obs.setCurtainYear(1865);
+      }
+      state.playing = true;
+      playBtns.forEach(function (b) { b.textContent = '❚❚ 暂停播放'; b.classList.add('active'); });
+      state.playTimer = global.setInterval(function () {
+        if (!state.obs) return;
+        var next = state.obs.getCurtainYear() + 1;
+        if (next > 2026) { stopPlay(); return; }
+        state.obs.setCurtainYear(next);
+        if (audio && next % 3 === 0) audio.tickChrono();
+      }, 95);
+    }
+
+    chronoSliders.forEach(function (sl) {
+      sl.addEventListener('input', function () {
+        stopPlay();
+        var yr = Number(sl.value);
+        if (state.obs) {
+          if (state.obs.getView() !== 'matrix') setView('matrix');
+          state.obs.setCurtainYear(yr);
+        }
+        if (audio) audio.tickChrono();
+      });
+    });
+    playBtns.forEach(function (b) { b.addEventListener('click', togglePlay); });
+    updateChronoUI(2026);
+
+    var beaconStrip = document.getElementById('beaconStrip');
+    if (beaconStrip) {
+      beaconStrip.innerHTML = '';
+      DATA.circles.forEach(function (ci, bi) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'beacon-chip' + (bi === 0 ? ' on' : '');
+        btn.innerHTML = '<span class="num">' + ci.roman + '</span> ' + esc(ci.t);
+        btn.addEventListener('click', function () {
+          beaconStrip.querySelectorAll('.beacon-chip').forEach(function (x) { x.classList.remove('on'); });
+          btn.classList.add('on');
+          if (state.obs) {
+            state.obs.setActiveBeacon(bi);
+            state.obs.spotlight(ci.caseIdx);
+          }
+          var noteEl = document.getElementById('beaconNote');
+          if (noteEl) {
+            noteEl.innerHTML =
+              '<b>' + esc(ci.full) + '（' + ci.y0 + '）</b> · ' + esc(ci.a) +
+              '<p>' + esc(ci.note) + '</p>' +
+              '<button type="button" class="link-btn" id="openBeaconBtn">展开完整光学档案 →</button>';
+            var ob = document.getElementById('openBeaconBtn');
+            if (ob) ob.addEventListener('click', function () { openDrawer(DATA.cases[ci.caseIdx]); });
+          }
+          if (audio) audio.pingSelect(bi);
+        });
+        beaconStrip.appendChild(btn);
+      });
+      var firstBtn = beaconStrip.querySelector('.beacon-chip');
+      if (firstBtn) firstBtn.click();
+      if (state.obs) state.obs.clearSpotlight();
+    }
+
+    var drawer = document.getElementById('drawer');
+    var overlay = document.getElementById('drawerOverlay');
+    var drawerBody = document.getElementById('drawerBody');
+    var drawerIdx = document.getElementById('drawerIdx');
+    var drawerX = document.getElementById('drawerX');
+
+    function closeDrawer() {
+      if (drawer) drawer.classList.remove('open');
+      if (overlay) overlay.classList.remove('open');
+      if (state.drawerGem) { state.drawerGem.dispose(); state.drawerGem = null; }
+      state.currentCaseIdx = -1;
+    }
+
+    function openDrawer(caseObj) {
+      if (!caseObj || !drawer || !drawerBody) return;
+      var idx = typeof caseObj.i === 'number' ? caseObj.i : DATA.cases.indexOf(caseObj);
+      state.currentCaseIdx = idx;
+
+      if (state.drawerGem) { state.drawerGem.dispose(); state.drawerGem = null; }
+
+      var col = STATUS_COLOR[caseObj._key] || STATUS_COLOR.none;
+      var waitStr = caseObj.bad ? '年份待核' : (caseObj.y1 !== null ? (caseObj.w + ' 年') : '至今未兑现');
+      var y1Str = caseObj.y1 !== null ? String(caseObj.y1) : '—';
+      var themeObj = DATA.themes.find(function (t) { return t.id === caseObj._theme; });
+      var beaconObj = DATA.circles.find(function (ci) { return ci.caseIdx === idx; });
+
+      if (drawerIdx) {
+        drawerIdx.textContent = 'ARCHIVE NO. ' + String(idx + 1).padStart(2, '0') + ' / ' + DATA.cases.length;
+      }
+
+      var pinLabel = state.comparePin && state.comparePin.i !== idx
+        ? ('⇄ 与「' + state.comparePin.t.slice(0, 8) + '」双星对比')
+        : (state.comparePin && state.comparePin.i === idx ? '✓ 已钉选为对比基准（请选另一条）' : '✦ 钉选以进行双星对比');
+
+      drawerBody.innerHTML =
+        '<div class="dr-hero-row">' +
+          '<canvas id="drawerGemCanvas" width="96" height="96"></canvas>' +
+          '<div class="dr-hero-info">' +
+            '<span class="dr-badge" style="color:' + col + '">' + esc(caseObj.st) + '</span>' +
+            '<h3 class="dr-title">' + esc(caseObj.t) + '</h3>' +
+            '<div class="dr-author">' + esc(caseObj.a) + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="dr-timeline">' +
+          '<div class="dr-tcell"><span>提出年份</span><strong>' + caseObj.y0 + '</strong></div>' +
+          '<div class="dr-tcell"><span>现实对应</span><strong>' + y1Str + '</strong></div>' +
+          '<div class="dr-tcell"><span>等待耗时</span><strong>' + waitStr + '</strong></div>' +
+        '</div>' +
+        '<div class="dr-section-lbl">ORIGINAL PREDICTION · 原文设想</div>' +
+        '<div class="dr-pre">' + esc(caseObj.pre || '原始案例库未附带展开摘录。') + '</div>' +
+        '<div class="dr-meta-grid">' +
+          '<div class="dr-meta-box"><span>梦想星云</span><b>' + esc(themeObj ? themeObj.name : '深空远航') + '</b></div>' +
+          '<div class="dr-meta-box"><span>作者国籍</span><b>' + esc(caseObj.c || '未标注') + '</b></div>' +
+          '<div class="dr-meta-box" style="grid-column:span 2"><span>作品体裁</span><b>' + esc(caseObj.ty || '未标体裁') + '</b></div>' +
+        '</div>' +
+        '<div class="dr-actions">' +
+          '<button type="button" class="dr-trace-btn" id="drTraceBtn">✦ 在观测台定位星轨</button>' +
+          '<button type="button" class="dr-cmp-btn" id="drCmpBtn">' + esc(pinLabel) + '</button>' +
+        '</div>' +
+        '<div class="dr-nav">' +
+          '<button type="button" id="drPrev"' + (idx <= 0 ? ' disabled' : '') + '>← 上一条</button>' +
+          '<button type="button" id="drNext"' + (idx >= DATA.cases.length - 1 ? ' disabled' : '') + '>下一条 →</button>' +
+        '</div>';
+
+      var gemCv = document.getElementById('drawerGemCanvas');
+      if (gemCv && gems) {
+        state.drawerGem = gems.mountMiniCanvas(gemCv, beaconObj ? beaconObj.sigil : 'octa', caseObj._key);
+      }
+
+      var traceBtn = document.getElementById('drTraceBtn');
+      if (traceBtn) {
+        traceBtn.addEventListener('click', function () {
+          closeDrawer();
+          setMode('explore');
+          setView('matrix');
+          if (state.obs) {
+            state.obs.setCurtainYear(2026);
+            state.obs.spotlight(idx);
+          }
+        });
+      }
+
+      var cmpBtn = document.getElementById('drCmpBtn');
+      if (cmpBtn) {
+        cmpBtn.addEventListener('click', function () {
+          if (!state.comparePin || state.comparePin.i === idx) {
+            state.comparePin = caseObj;
+            cmpBtn.textContent = '✓ 已钉选为对比基准（请选另一条）';
+            if (audio) audio.pingSelect(idx);
+          } else {
+            openCompareModal(state.comparePin, caseObj);
+            state.comparePin = null;
+          }
+        });
+      }
+
+      var prevBtn = document.getElementById('drPrev');
+      if (prevBtn && idx > 0) prevBtn.addEventListener('click', function () { openDrawer(DATA.cases[idx - 1]); });
+      var nextBtn = document.getElementById('drNext');
+      if (nextBtn && idx < DATA.cases.length - 1) nextBtn.addEventListener('click', function () { openDrawer(DATA.cases[idx + 1]); });
+
+      drawer.classList.add('open');
+      if (overlay) overlay.classList.add('open');
+      if (audio) audio.pingSelect(idx);
+    }
+
+    var cmpModal = document.getElementById('cmpModal');
+    var cmpBody = document.getElementById('cmpBody');
+    var cmpClose = document.getElementById('cmpClose');
+    function openCompareModal(a, b) {
+      if (!cmpModal || !cmpBody) return;
+      var dy = Math.abs(a.y0 - b.y0);
+      var dw = (!a.bad && !b.bad && a.y1 && b.y1) ? (Math.abs(a.w - b.w) + ' 年') : '含未兑现/待核条目';
+      function cardHtml(c) {
+        var col = STATUS_COLOR[c._key] || STATUS_COLOR.none;
+        return '<div class="cmp-card">' +
+          '<span class="dr-badge" style="color:' + col + '">' + esc(c.st) + '</span>' +
+          '<h4>' + esc(c.t) + '</h4>' +
+          '<div class="cmp-meta">' + esc(c.a) + ' · ' + esc(c.c) + '</div>' +
+          '<div class="cmp-nums num">' + c.y0 + ' → ' + (c.y1 || '未兑现') + '（' + (c.bad ? '待核' : (c.y1 ? c.w + '年' : '—')) + '）</div>' +
+          '<p>' + esc(c.pre || '暂无原文摘录') + '</p>' +
+        '</div>';
+      }
+      cmpBody.innerHTML =
+        '<div class="cmp-summary">提出年代相差 <b class="num">' + dy + '</b> 年 · 等待耗时差 <b class="num">' + dw + '</b></div>' +
+        '<div class="cmp-grid">' + cardHtml(a) + cardHtml(b) + '</div>';
+      cmpModal.classList.add('open');
+      if (audio) audio.morphSwell();
+    }
+    if (cmpClose && cmpModal) {
+      cmpClose.addEventListener('click', function () { cmpModal.classList.remove('open'); });
+    }
+
+    if (drawerX) drawerX.addEventListener('click', closeDrawer);
+    if (overlay) overlay.addEventListener('click', closeDrawer);
+
+    if (global.WishersCharts) {
+      state.charts = global.WishersCharts.create({ data: DATA, audio: audio, onSelect: openDrawer });
+    }
+
+    function setMode(m) {
+      state.mode = (m === 'explore') ? 'explore' : 'story';
+      document.body.classList.toggle('mode-explore', state.mode === 'explore');
+      document.querySelectorAll('[data-mode-btn]').forEach(function (b) {
+        b.classList.toggle('on', b.dataset.modeBtn === state.mode);
+      });
+      if (state.obs) {
+        state.obs.clearSpotlight();
+        if (state.mode === 'explore') {
+          state.obs.setStageOffset(0);
+          if (state.cosmos) state.cosmos.setIntensity(0.28);
+        } else {
+          global.scrollTo({ top: 0, behavior: 'smooth' });
+          state.obs.setView('helix', { offsetX: 0 });
+          if (state.cosmos) state.cosmos.setIntensity(1.0);
+        }
+      }
+      if (audio) audio.morphSwell();
+    }
+
+    function setView(v) {
+      if (!state.obs) return;
+      state.obs.setView(v, { offsetX: state.mode === 'explore' ? 0 : undefined });
+      document.querySelectorAll('[data-view-btn]').forEach(function (b) {
+        b.classList.toggle('on', b.dataset.viewBtn === v);
+      });
+      var chronoBar = document.getElementById('exploreChronoWrap');
+      if (chronoBar) chronoBar.classList.toggle('show', v === 'matrix');
+    }
+
+    document.querySelectorAll('[data-mode-btn]').forEach(function (b) {
+      b.addEventListener('click', function () { setMode(b.dataset.modeBtn); });
+    });
+    document.querySelectorAll('[data-view-btn]').forEach(function (b) {
+      b.addEventListener('click', function () { setView(b.dataset.viewBtn); });
+    });
+
+    document.querySelectorAll('[data-status-btn]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        document.querySelectorAll('[data-status-btn]').forEach(function (x) { x.classList.remove('on'); });
+        b.classList.add('on');
+        if (state.obs) state.obs.setFilterStatus(b.dataset.statusBtn);
+        if (audio) audio.pingStar(2);
+      });
+    });
+
+    var searchInp = document.getElementById('exploreSearch');
+    if (searchInp) {
+      searchInp.addEventListener('input', function () {
+        if (state.obs) state.obs.setSearch(searchInp.value);
+      });
+    }
+
+    var enterExploreBtn = document.getElementById('enterExploreBtn');
+    if (enterExploreBtn) enterExploreBtn.addEventListener('click', function () { setMode('explore'); });
+    var finaleExploreBtn = document.getElementById('finaleExploreBtn');
+    if (finaleExploreBtn) finaleExploreBtn.addEventListener('click', function () { setMode('explore'); });
+
+    if ('IntersectionObserver' in global) {
+      var actObs = new IntersectionObserver(function (entries) {
+        if (state.mode !== 'story') return;
+        entries.forEach(function (ent) {
+          if (!ent.isIntersecting) return;
+          var act = ent.target.dataset.act;
+          var isWide = global.innerWidth > 980;
+          if (!state.obs) return;
+
+          if (act === 'prelude') {
+            state.obs.setView('helix', { offsetX: 0 });
+            if (state.cosmos) state.cosmos.setIntensity(1.0);
+          } else if (act === 'matrix') {
+            state.obs.setView('matrix', { offsetX: isWide ? 140 : 0 });
+            state.obs.setCurtainYear(2026);
+            if (state.cosmos) state.cosmos.setIntensity(0.22);
+          } else if (act === 'chrono') {
+            state.obs.setView('matrix', { offsetX: isWide ? 140 : 0 });
+            if (state.cosmos) state.cosmos.setIntensity(0.22);
+          } else if (act === 'clusters') {
+            state.obs.setView('clusters', { offsetX: isWide ? 120 : 0 });
+            if (state.cosmos) state.cosmos.setIntensity(0.24);
+          } else if (act === 'beacons') {
+            state.obs.setView('beacons', { offsetX: isWide ? 150 : 0 });
+            if (state.cosmos) state.cosmos.setIntensity(0.32);
+          } else if (act === 'atlas') {
+            state.obs.setView('atlas', { offsetX: isWide ? 160 : 0 });
+            if (state.cosmos) state.cosmos.setIntensity(0.28);
+          }
+        });
+      }, { threshold: 0.45 });
+
+      document.querySelectorAll('.story-act').forEach(function (el) { actObs.observe(el); });
+      state.observers.push(actObs);
+    }
+
+    var progEl = document.getElementById('prog');
+    function onScroll() {
+      if (state.mode === 'explore') { if (progEl) progEl.style.width = '100%'; return; }
+      var docH = document.documentElement.scrollHeight - global.innerHeight;
+      var pct = docH > 0 ? Math.min(100, Math.max(0, (global.scrollY / docH) * 100)) : 0;
+      if (progEl) progEl.style.width = pct.toFixed(2) + '%';
+    }
+    global.addEventListener('scroll', onScroll, { passive: true });
+    state.cleanups.push(function () { global.removeEventListener('scroll', onScroll); });
+
+    var audioBtn = document.getElementById('audioBtn');
+    if (audioBtn && audio) {
+      var onAudio = function () {
+        var on = audio.toggle();
+        audioBtn.classList.toggle('active', on);
+        var t = audioBtn.querySelector('.audio-txt');
+        if (t) t.textContent = on ? '深空声场 · 开' : '深空声场';
+      };
+      audioBtn.addEventListener('click', onAudio);
+      state.cleanups.push(function () { audioBtn.removeEventListener('click', onAudio); });
+    }
+
+    function onKeyDown(e) {
+      if (e.key === 'Escape') {
+        closeDrawer();
+        if (cmpModal) cmpModal.classList.remove('open');
+      } else if (state.currentCaseIdx !== -1) {
+        if (e.key === 'ArrowLeft' && state.currentCaseIdx > 0) openDrawer(DATA.cases[state.currentCaseIdx - 1]);
+        else if (e.key === 'ArrowRight' && state.currentCaseIdx < DATA.cases.length - 1) openDrawer(DATA.cases[state.currentCaseIdx + 1]);
+      }
+    }
+    document.addEventListener('keydown', onKeyDown);
+    state.cleanups.push(function () { document.removeEventListener('keydown', onKeyDown); });
+  }
+
+  function dispose() {
+    if (!state.mounted) return;
+    state.mounted = false;
+    if (state.playTimer) { global.clearInterval(state.playTimer); state.playTimer = 0; }
+    if (state.cosmos) { state.cosmos.dispose(); state.cosmos = null; }
+    if (state.obs) { state.obs.dispose(); state.obs = null; }
+    if (state.charts) { state.charts.dispose(); state.charts = null; }
+    if (state.drawerGem) { state.drawerGem.dispose(); state.drawerGem = null; }
+    if (global.WishersAudio) global.WishersAudio.dispose();
+    state.observers.forEach(function (o) { o.disconnect(); });
+    state.observers = [];
+    state.cleanups.forEach(function (fn) { fn(); });
+    state.cleanups = [];
+  }
+
+  global.WishersApp = {
+    mount: mount,
+    dispose: dispose
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mount);
+  } else {
+    mount();
+  }
+})(window);
+  </script>
+</body>
+</html>
