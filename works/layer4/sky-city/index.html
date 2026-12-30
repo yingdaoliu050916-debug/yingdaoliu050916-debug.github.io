@@ -24,4 +24,30 @@
  #aether .odyssey-arrival{position:absolute;z-index:24;left:50%;bottom:7%;transform:translateX(-50%);color:#fff9e8;background:#0a1c20b8;backdrop-filter:blur(12px);padding:10px 18px;border-radius:32px;font:14px "Microsoft YaHei",sans-serif;white-space:nowrap;pointer-events:none;box-shadow:0 5px 24px #102a3633}
  #aether [hidden],#aether .cue:empty{display:none!important}
  @media(max-width:500px){#aether button{font-size:13px;padding:10px 12px;gap:5px}}
- </style></head><body><main id="aether"></main><script src="./glbs-part1.js"></script><script src="./glbs-part1.js"></script><script src="./sky-core-a.js"></script><script src="./sky-core-b.js"></script><script>(function(){var source=(window.__SKY_PARTS__||[]).join('');window.__SKY_PARTS__=[];(0,eval)(source);})();</script></body></html>
+ 
+/* Progressive scene handoff */
+.scene-loader{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background-color:#182128;background-position:center;background-size:cover;background-repeat:no-repeat;transition:opacity .55s ease,visibility .55s ease}
+.scene-loader::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,16,21,.12),rgba(9,16,21,.62))}
+.scene-loader.is-ready{opacity:0;visibility:hidden;pointer-events:none}
+.scene-loader-card{position:relative;width:min(420px,calc(100% - 40px));padding:24px 26px;color:#f5f1e7;background:rgba(12,18,23,.76);border:1px solid rgba(255,255,255,.24);backdrop-filter:blur(12px);box-shadow:0 24px 80px rgba(0,0,0,.28)}
+.scene-loader-card span{display:block;font:11px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.16em;color:#d9ff5a}
+.scene-loader-card strong{display:block;margin-top:12px;font:500 34px/1.05 ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
+.scene-loader-card small{display:block;margin-top:12px;color:rgba(245,241,231,.72);font-size:12px}
+.scene-loader-track{height:3px;margin-top:18px;background:rgba(255,255,255,.22);overflow:hidden}
+.scene-loader-track i{display:block;width:0;height:100%;background:#d9ff5a;transition:width .25s ease}
+</style></head><body><div id="scene-loader" class="scene-loader" style="background-image:url('../../assets/covers/sky-city-cover.svg')" role="status" aria-live="polite"><div class="scene-loader-card"><span>REAL-TIME 3D / SCENE INITIALIZING</span><strong id="scene-loader-percent">0%</strong><div class="scene-loader-track"><i id="scene-loader-fill"></i></div><small>正在准备实时场景，封面预览会先行显示。</small></div></div><main id="aether"></main><script>
+(function(){
+  var loader=document.getElementById("scene-loader"), fill=document.getElementById("scene-loader-fill"), pct=document.getElementById("scene-loader-percent"), root=document.getElementById("aether");
+  if(!loader||!fill||!pct||!root)return;
+  var value=6, finished=false, timer;
+  function setProgress(n){value=Math.max(value,Math.min(100,Math.round(n)));fill.style.width=value+"%";pct.textContent=value+"%";}
+  function ready(){return !!root.querySelector("canvas") && (root.children.length>1 || root.querySelector(".viewbar,.pilot,.hud,.controls,.toolbar"));}
+  function finish(){if(finished)return;finished=true;clearInterval(timer);setProgress(100);setTimeout(function(){loader.classList.add("is-ready");setTimeout(function(){if(loader.parentNode)loader.parentNode.removeChild(loader);},700);},260);}
+  function check(){if(ready()){setProgress(Math.max(value,94));if(value>=94)finish();}}
+  setProgress(8);
+  timer=setInterval(function(){if(value<82)setProgress(value+Math.random()*7);check();},260);
+  new MutationObserver(check).observe(root,{childList:true,subtree:true});
+  window.addEventListener("load",function(){setProgress(Math.max(value,88));setTimeout(check,100);});
+  setTimeout(function(){if(!finished){setProgress(100);finish();}},20000);
+})();
+</script><script src="./glbs-part1.js"></script><script src="./sky-core-a.js"></script><script src="./sky-core-b.js"></script><script>(function(){var source=(window.__SKY_PARTS__||[]).join('');window.__SKY_PARTS__=[];(0,eval)(source);})();</script></body></html>

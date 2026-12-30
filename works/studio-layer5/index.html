@@ -544,7 +544,7 @@
 
 <div class="studio-dock">
   <button class="dock-btn lighttable-only" id="btn-zoom-out" title="缩小">−</button>
-  <span class="zoom-readout lighttable-only" id="zoom-readout">65%</span>
+  <span class="zoom-readout lighttable-only" id="zoom-readout">100%</span>
   <button class="dock-btn lighttable-only" id="btn-zoom-in" title="放大">+</button>
   <button class="dock-btn lighttable-only" id="btn-fit-adv" title="回到进阶区">进阶区</button>
   <button class="dock-btn lighttable-only" id="btn-fit" title="全景适应">全景</button>
@@ -1366,8 +1366,8 @@ window.addEventListener("resize", () => updateMinimapViewport());
 buildLightTable();
 buildIndexView();
 renderMinimapCards();
-// 默认首屏聚焦：进阶实战打头阵区！
-focusZone("adv", false);
+// 默认首屏：100% 显示进阶实战目录起始区
+state.scale = 1; state.x = 28; state.y = 86; applyTransform(false); document.querySelectorAll(".zone-btn").forEach(b => b.classList.toggle("active", b.dataset.zone === "adv"));
 </script>
 </body>
 </html>
